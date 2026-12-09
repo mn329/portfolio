@@ -36,3 +36,11 @@ test('フッターに最終更新日が出る', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByText(/LAST UPDATED \d{4}\.\d{2}\.\d{2}/)).toBeVisible();
 });
+
+test('カーソルはマウスを動かすまで表示しない', async ({ page }) => {
+  await page.goto('/');
+  const cur = page.getByTestId('cursor-ring');
+  await expect(cur).toHaveCSS('opacity', '0');
+  await page.mouse.move(400, 300);
+  await expect(cur).toHaveCSS('opacity', '1');
+});

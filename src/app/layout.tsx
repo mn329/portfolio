@@ -5,6 +5,7 @@ import { Header } from '@/components/layout/Header';
 import { Cursor } from '@/components/layout/Cursor';
 import { Loader } from '@/components/layout/Loader';
 import { PageTransition } from '@/components/layout/PageTransition';
+import { ThreeBackground } from '@/components/three/ThreeBackground';
 import './globals.css';
 
 const en = Urbanist({ subsets: ['latin'], weight: ['300', '500', '700', '800'], variable: '--font-en' });
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <SmoothScroll>
           <Loader />
+          <ThreeBackground />
           <Cursor />
           <Header />
           {children}
