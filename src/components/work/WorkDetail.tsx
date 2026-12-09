@@ -5,6 +5,7 @@ import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import type { Work } from '@/content/types';
 import { prefersMotion } from '@/lib/motion';
+import { paragraphs, workSections, type SectionKey } from '@/lib/workSections';
 import styles from './WorkDetail.module.css';
 
 export function WorkDetail({ work, index, next }: { work: Work; index: number; next: Work }) {
@@ -12,52 +13,41 @@ export function WorkDetail({ work, index, next }: { work: Work; index: number; n
   useGSAP(() => {
     if (!prefersMotion()) return;
     gsap.timeline({ delay: 0.35 })
-      .from(`.${styles.h1} .${styles.ch}`, { yPercent: 110, duration: 1, ease: 'expo.out', stagger: 0.035 })
+      .to(`.${styles.h1} .${styles.ch}`, { y: 0, duration: 1, ease: 'expo.out', stagger: 0.035 })
       .from(`.${styles.cat}, .${styles.sub}, .${styles.meta} > div`, { opacity: 0, y: 20, duration: 0.8, stagger: 0.05 }, '<.1');
     gsap.utils.toArray<HTMLElement>(`.${styles.sec}, .${styles.chal}, .${styles.ph}`).forEach((el) =>
       gsap.from(el, { opacity: 0, y: 40, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 88%' } }));
   }, { scope, dependencies: [work.slug] });
 
-  // 項目が欠けても番号が詰まるように、表示するセクションだけに番号を振る
-  const sections: { key: string; title: string; body: React.ReactNode }[] = [
-    {
-      key: 'overview', title: 'OVERVIEW',
-      body: (
-        <div>
-          {work.overview.split('\n').map((p, i) => <p key={i} className={`jp ${styles.body}`}>{p}</p>)}
-          {work.numbers.length > 0 && (
-            <dl className={styles.nums}>
-              {work.numbers.map((x) => <div key={x.label}><dt>{x.value}</dt><dd className="jp">{x.label}</dd></div>)}
-            </dl>
-          )}
-        </div>
-      ),
-    },
-    { key: 'tech', title: 'TECH', body: <ul className={styles.tags}>{work.tech.map((t) => <li key={t}>{t}</li>)}</ul> },
-  ];
-  if (work.challenges.length > 0) {
-    sections.push({
-      key: 'challenges', title: 'CHALLENGES',
-      body: (
-        <div className={styles.chList}>
-          {work.challenges.map((c, i) => (
-            <article key={c.title} className={styles.chal}>
-              <span className={styles.n}>0{i + 1}</span>
-              <h3 className="jp">{c.title}</h3>
-              <div><div className={styles.lb}>PROBLEM</div><p className="jp">{c.problem}</p></div>
-              <div><div className={styles.lb}>SOLUTION</div><p className="jp">{c.solution}</p></div>
-            </article>
-          ))}
-        </div>
-      ),
-    });
-  }
-  if (work.links.length > 0) {
-    sections.push({
-      key: 'links', title: 'LINKS',
-      body: <div className={styles.links}>{work.links.map((l) => <a key={l.url} href={l.url} target="_blank" rel="noopener">{l.label}</a>)}</div>,
-    });
-  }
+  // 中身のあるセクションだけに番号を振る
+  const titles: Record<SectionKey, string> = { overview: 'OVERVIEW', tech: 'TECH', challenges: 'CHALLENGES', links: 'LINKS' };
+  const bodies: Record<SectionKey, () => React.ReactNode> = {
+    overview: () => (
+      <div>
+        {paragraphs(work.overview).map((p, i) => <p key={i} className={`jp ${styles.body}`}>{p}</p>)}
+        {work.numbers.length > 0 && (
+          <dl className={styles.nums}>
+            {work.numbers.map((x) => <div key={x.label}><dt>{x.value}</dt><dd className="jp">{x.label}</dd></div>)}
+          </dl>
+        )}
+      </div>
+    ),
+    tech: () => <ul className={styles.tags}>{work.tech.map((t) => <li key={t}>{t}</li>)}</ul>,
+    challenges: () => (
+      <div className={styles.chList}>
+        {work.challenges.map((c, i) => (
+          <article key={c.title} className={styles.chal}>
+            <span className={styles.n}>0{i + 1}</span>
+            <h3 className="jp">{c.title}</h3>
+            <div><div className={styles.lb}>PROBLEM</div><p className="jp">{c.problem}</p></div>
+            <div><div className={styles.lb}>SOLUTION</div><p className="jp">{c.solution}</p></div>
+          </article>
+        ))}
+      </div>
+    ),
+    links: () => <div className={styles.links}>{work.links.map((l) => <a key={l.url} href={l.url} target="_blank" rel="noopener">{l.label}</a>)}</div>,
+  };
+  const sections = workSections(work).map((key) => ({ key, title: titles[key], body: bodies[key]() }));
 
   return (
     <main ref={scope} className={styles.detail}>

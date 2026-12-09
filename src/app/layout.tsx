@@ -12,7 +12,8 @@ const en = Urbanist({ subsets: ['latin'], weight: ['300', '500', '700', '800'], 
 const jp = Noto_Sans_JP({ subsets: ['latin'], weight: ['400', '500', '700'], variable: '--font-jp', preload: false });
 
 // JS が動き、かつ reduced-motion でないときだけ html.motion を付ける。CSS の「最初は隠す」はこのクラス配下だけに書く
-const bootScript = `(function(){var d=document.documentElement;if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('motion');try{if(sessionStorage.getItem('mi-loaded'))d.classList.add('seen')}catch(e){}})();`;
+// 5 秒たってもイントロが始まらなければ（JS の読み込み失敗など）motion を外して全部見せる
+const bootScript = `(function(){var d=document.documentElement;if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('motion');try{if(sessionStorage.getItem('mi-loaded'))d.classList.add('seen')}catch(e){}setTimeout(function(){if(!window.__miIntro)d.classList.remove('motion')},5000)})();`;
 
 // Vercel では本番 URL が自動で入る。独自ドメインにしたら NEXT_PUBLIC_SITE_URL で上書きする
 const siteUrl =
