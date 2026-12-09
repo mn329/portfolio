@@ -3,17 +3,19 @@ import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { markIntroDone } from '@/lib/intro';
 import { prefersMotion } from '@/lib/motion';
+import { useClientValue } from '@/lib/useClientValue';
 import styles from './Loader.module.css';
 
 export function Loader() {
   const root = useRef<HTMLDivElement>(null);
   const [n, setN] = useState(0);
   const [gone, setGone] = useState(false);
+  // 2回目以降・reduced motion ではローダーを出さない（CSS でも隠している）
+  const skip = useClientValue(() => !prefersMotion() || document.documentElement.classList.contains('seen'), false);
 
   useEffect(() => {
     const html = document.documentElement;
-    if (!prefersMotion() || html.classList.contains('seen')) {
-      setGone(true);
+    if (skip) {
       markIntroDone();
       return;
     }
@@ -28,9 +30,9 @@ export function Loader() {
         setGone(true);
       });
     return () => { tl.kill(); };
-  }, []);
+  }, [skip]);
 
-  if (gone) return null;
+  if (skip || gone) return null;
   return (
     <div ref={root} className={styles.loader} data-testid="loader" aria-hidden>
       <div className={styles.t}>MINATO ISHIDA — PORTFOLIO</div>

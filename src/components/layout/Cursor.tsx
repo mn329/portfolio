@@ -1,17 +1,14 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { prefersMotion } from '@/lib/motion';
+import { useClientValue } from '@/lib/useClientValue';
 import styles from './Cursor.module.css';
 
 export function Cursor() {
-  const [on, setOn] = useState(false);
+  const on = useClientValue(() => prefersMotion() && matchMedia('(pointer:fine)').matches, false);
   const dot = useRef<HTMLDivElement>(null);
   const ring = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    setOn(prefersMotion() && matchMedia('(pointer:fine)').matches);
-  }, []);
 
   useEffect(() => {
     if (!on || !dot.current || !ring.current) return;
