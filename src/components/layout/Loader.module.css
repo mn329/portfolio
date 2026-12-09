@@ -1,0 +1,4 @@
+.loader{position:fixed;inset:0;background:var(--ink);color:var(--bg);z-index:100;display:flex;align-items:flex-end;justify-content:space-between;padding:var(--pad)}
+.n{font-size:18vw;font-weight:800;line-height:.8}
+.t{font-size:13px;letter-spacing:.3em}
+:global(html.seen) .loader,:global(html:not(.motion)) .loader{display:none}

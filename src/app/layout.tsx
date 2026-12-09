@@ -1,5 +1,9 @@
 import type { Metadata } from 'next';
 import { Urbanist, Noto_Sans_JP } from 'next/font/google';
+import { SmoothScroll } from '@/components/layout/SmoothScroll';
+import { Header } from '@/components/layout/Header';
+import { Cursor } from '@/components/layout/Cursor';
+import { Loader } from '@/components/layout/Loader';
 import './globals.css';
 
 const en = Urbanist({ subsets: ['latin'], weight: ['300', '500', '700', '800'], variable: '--font-en' });
@@ -19,7 +23,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script dangerouslySetInnerHTML={{ __html: bootScript }} />
       </head>
-      <body>{children}</body>
+      <body>
+        <SmoothScroll>
+          <Loader />
+          <Cursor />
+          <Header />
+          {children}
+        </SmoothScroll>
+      </body>
     </html>
   );
 }
