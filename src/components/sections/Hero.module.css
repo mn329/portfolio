@@ -1,0 +1,15 @@
+.hero{min-height:100svh;padding:0 var(--pad) 7vh;display:flex;flex-direction:column;justify-content:flex-end}
+.label{font-size:13px;letter-spacing:.35em;margin-bottom:2vh;display:flex;gap:16px;align-items:center}
+.label i{display:inline-block;width:40px;height:1px;background:var(--accent)}
+.h1{font-size:15.5vw;font-weight:800;line-height:.86;letter-spacing:-.04em}
+.row{display:block;overflow:hidden}
+.row:nth-child(2){padding-left:12vw}
+.ch{display:inline-block}
+:global(html.motion) .ch{transform:translateY(105%)}
+.meta{display:flex;justify-content:space-between;align-items:flex-end;margin-top:3vh;font-size:14px}
+.meta :global(.jp){font-weight:500;letter-spacing:.3em}
+.scroll{display:flex;align-items:center;gap:12px;font-size:12px;letter-spacing:.3em}
+.scroll span{width:1px;height:48px;background:var(--line);position:relative;overflow:hidden}
+.scroll span::after{content:"";position:absolute;left:0;top:-50%;width:1px;height:50%;background:var(--ink);animation:drip 1.6s infinite}
+@keyframes drip{to{top:100%}}
+@media(prefers-reduced-motion:reduce){.scroll span::after{animation:none}}

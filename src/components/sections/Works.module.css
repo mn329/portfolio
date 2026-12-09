@@ -1,0 +1,25 @@
+.list{margin:0 calc(var(--pad) * -1);position:relative}
+.list::before{content:"";position:absolute;top:0;left:var(--pad);right:var(--pad);height:1px;background:var(--ink)}
+.work{display:grid;grid-template-columns:80px 1fr 200px 260px;align-items:center;padding:34px var(--pad);position:relative;overflow:hidden;isolation:isolate}
+.work::after{content:"";position:absolute;left:var(--pad);right:var(--pad);bottom:0;height:1px;background:var(--line);transition:opacity .3s}
+.work::before{content:"";position:absolute;inset:0;background:var(--ink);transform:scaleY(0);transform-origin:bottom;transition:transform .55s cubic-bezier(.7,0,.2,1);z-index:-1}
+.work:hover,.work:focus-visible{color:var(--bg)}
+.work:hover::before,.work:focus-visible::before{transform:scaleY(1)}
+.work:hover::after{opacity:0}
+.idx{font-size:14px;color:var(--muted)}
+.title h3{font-size:clamp(32px,5vw,72px);font-weight:700;letter-spacing:-.03em;transition:transform .55s cubic-bezier(.7,0,.2,1)}
+.summary{display:block;font-size:14px;color:#6f6a62;margin-top:6px;transition:color .3s,transform .55s cubic-bezier(.7,0,.2,1)}
+.work:hover .title h3,.work:hover .summary{transform:translateX(24px)}
+.work:hover .summary,.work:focus-visible .summary{color:rgba(244,242,238,.7)}
+.cat{font-size:12px;border:1px solid currentColor;border-radius:99px;padding:6px 14px;justify-self:start;transition:opacity .3s}
+.tech{font-size:13px;color:var(--muted);text-align:right;transition:opacity .3s,transform .5s cubic-bezier(.7,0,.2,1)}
+.work:hover .cat{opacity:0}
+.work:hover .tech{opacity:0;transform:translateX(-20px)}
+.go{position:absolute;right:var(--pad);top:50%;transform:translate(20px,-50%);opacity:0;font-size:12px;letter-spacing:.2em;transition:.5s cubic-bezier(.7,0,.2,1)}
+.work:hover .go,.work:focus-visible .go{opacity:1;transform:translate(0,-50%)}
+.peek{position:absolute;left:46%;top:0;bottom:0;display:flex;gap:12px;align-items:flex-start;pointer-events:none;z-index:-1}
+.peek img{width:74px;aspect-ratio:9/19.5;object-fit:cover;object-position:top;border-radius:12px;border:3px solid #2a2a2a;transform:translateY(160%);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.work:hover .peek img{transform:translateY(22px)}
+.work:hover .peek img:nth-child(2){transform:translateY(38px);transition-delay:.05s}
+.work:hover .peek img:nth-child(3){transform:translateY(54px);transition-delay:.1s}
+@media(max-width:800px){.work{grid-template-columns:40px 1fr;padding:28px var(--pad)}.cat,.tech,.peek{display:none}}

@@ -1,0 +1,24 @@
+.lead{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;margin-bottom:10vh}
+.count{font-size:clamp(72px,11vw,180px);font-weight:800;letter-spacing:-.05em;line-height:.8}
+.count small{font-size:.18em;font-weight:500;letter-spacing:.2em;margin-left:12px;color:var(--muted)}
+.lead p{font-size:15px;line-height:2;max-width:420px;color:#555}
+.row{display:grid;grid-template-columns:300px 1fr;gap:40px;padding:44px 0;border-top:1px solid var(--ink)}
+.row:last-child{border-bottom:1px solid var(--ink)}
+.k{font-size:12px;color:var(--accent);letter-spacing:.2em}
+.cat h3{font-size:clamp(28px,3vw,44px);font-weight:700;letter-spacing:-.03em;margin:8px 0 6px}
+.cat :global(.jp){font-size:12px;color:#6f6a62;letter-spacing:.15em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;list-style:none}
+.tile{position:relative;height:100%;background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 16px 16px;min-height:132px;display:flex;flex-direction:column;justify-content:flex-start;gap:18px;overflow:hidden;transition:translate .5s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .5s}
+.tile::after{content:"";position:absolute;inset:0;background:radial-gradient(220px circle at var(--mx,50%) var(--my,50%),rgba(255,90,54,.14),transparent 60%);opacity:0;transition:opacity .3s;pointer-events:none}
+.tile:hover{translate:0 -6px;border-color:var(--ink);box-shadow:0 18px 40px rgba(0,0,0,.08)}
+.tile:hover::after{opacity:1}
+.tile img{width:34px;height:34px;object-fit:contain;filter:grayscale(1) contrast(1.1);opacity:.75;transition:filter .4s,opacity .4s,transform .5s cubic-bezier(.2,.8,.2,1)}
+.tile:hover img{filter:none;opacity:1;transform:scale(1.12) rotate(-6deg)}
+.mono{width:34px;height:34px;display:grid;place-items:center;border-radius:8px;background:#777;color:#fff;font-size:16px;opacity:.75;transition:transform .5s cubic-bezier(.2,.8,.2,1),background .4s,opacity .4s}
+.tile:hover .mono{background:var(--c,var(--accent));opacity:1;transform:scale(1.12) rotate(-6deg)}
+.nm{font-size:16px;font-weight:700;letter-spacing:-.01em}
+.badgeMain{font-size:9px;letter-spacing:.15em;color:#fff;background:var(--accent);padding:2px 6px;border-radius:99px;margin-left:8px;vertical-align:middle}
+.use{font-size:11px;color:#6f6a62;margin-top:4px;line-height:1.5;min-height:1.5em}
+.use b{color:var(--accent);font-weight:500}
+.main{}
+@media(max-width:800px){.row{grid-template-columns:1fr}.lead{flex-direction:column;align-items:flex-start}}
