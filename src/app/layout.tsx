@@ -4,6 +4,7 @@ import { SmoothScroll } from '@/components/layout/SmoothScroll';
 import { Header } from '@/components/layout/Header';
 import { Cursor } from '@/components/layout/Cursor';
 import { Loader } from '@/components/layout/Loader';
+import { PageTransition } from '@/components/layout/PageTransition';
 import './globals.css';
 
 const en = Urbanist({ subsets: ['latin'], weight: ['300', '500', '700', '800'], variable: '--font-en' });
@@ -29,6 +30,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Cursor />
           <Header />
           {children}
+          <PageTransition />
         </SmoothScroll>
       </body>
     </html>
