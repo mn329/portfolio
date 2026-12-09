@@ -2,6 +2,8 @@ import type { Profile, TimelineItem, Work } from '@/content/types';
 import { works } from '@/content/works';
 import { timeline } from '@/content/timeline';
 import { profile } from '@/content/profile';
+import { createClient } from 'microcms-js-sdk';
+import { createCmsSource } from './microcms';
 
 export type ContentSource = {
   works(): Promise<Work[]>;
@@ -17,7 +19,14 @@ export const localSource: ContentSource = {
   updatedAt: async () => new Date(),
 };
 
-const source: ContentSource = localSource;
+/** 環境変数が 2 つともそろっていれば microCMS、なければローカルデータ */
+export function pickSource(env: Record<string, string | undefined>): ContentSource {
+  const serviceDomain = env.MICROCMS_SERVICE_DOMAIN, apiKey = env.MICROCMS_API_KEY;
+  if (!serviceDomain || !apiKey) return localSource;
+  return createCmsSource(createClient({ serviceDomain, apiKey }));
+}
+
+const source: ContentSource = pickSource(process.env);
 
 const byOrder = <T extends { order: number }>(a: T, b: T) => a.order - b.order;
 
