@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Minato Ishida — Prototype (D / Rich)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@300;500;700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f2ee;--ink:#111;--muted:#9a958c;--line:#ddd8cf;--accent:#ff5a36}
+*{box-sizing:border-box;margin:0;padding:0}
+html.lenis{height:auto}.lenis.lenis-smooth{scroll-behavior:auto}
+body{background:var(--bg);color:var(--ink);font-family:"Urbanist","Noto Sans JP",sans-serif;cursor:none;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+#gl{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none}
+main{position:relative;z-index:1}
+
+/* loader */
+#loader{position:fixed;inset:0;background:var(--ink);color:var(--bg);z-index:100;display:flex;align-items:flex-end;justify-content:space-between;padding:40px}
+#loader .n{font-size:18vw;font-weight:800;line-height:.8}
+#loader .t{font-size:13px;letter-spacing:.3em}
+
+/* cursor */
+.cur{position:fixed;top:0;left:0;pointer-events:none;z-index:99;border-radius:50%;transform:translate(-50%,-50%)}
+.cur.dot{width:6px;height:6px;background:var(--accent)}
+.cur.ring{width:38px;height:38px;border:1px solid var(--ink);transition:width .3s,height .3s,background .3s,border-color .3s}
+.cur.ring.big{width:80px;height:80px;background:rgba(255,90,54,.12);border-color:var(--accent)}
+
+/* nav */
+nav{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:22px 40px;z-index:30;color:var(--ink);background:rgba(244,242,238,.72);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border-bottom:1px solid transparent;transition:background .4s,color .4s,border-color .4s,padding .4s}
+nav.scrolled{padding:14px 40px;border-bottom-color:rgba(17,17,17,.08)}
+nav.dark{background:rgba(17,17,17,.55);color:var(--bg);border-bottom-color:rgba(255,255,255,.08)}
+#menuBtn{display:none;background:none;border:1px solid currentColor;color:inherit;border-radius:99px;padding:8px 16px;font:500 12px/1 "Urbanist";letter-spacing:.2em;cursor:pointer}
+#menu{position:fixed;inset:0;z-index:29;background:var(--ink);color:var(--bg);display:flex;flex-direction:column;justify-content:center;gap:8px;padding:0 24px;clip-path:circle(0% at calc(100% - 50px) 40px);transition:clip-path .7s cubic-bezier(.7,0,.2,1)}
+#menu.open{clip-path:circle(150% at calc(100% - 50px) 40px)}
+#menu a{font-size:44px;font-weight:800;letter-spacing:-.03em}
+nav .logo{font-weight:800;font-size:20px;letter-spacing:.02em}
+nav ul{display:flex;gap:36px;list-style:none;font-size:13px;letter-spacing:.2em}
+nav li a{position:relative;padding-bottom:4px}
+nav li a::after{content:"";position:absolute;left:0;bottom:0;width:100%;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .5s cubic-bezier(.7,0,.2,1)}
+nav li a:hover::after{transform:scaleX(1);transform-origin:left}
+
+/* hero */
+.hero{height:100vh;padding:0 40px;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:7vh}
+.hero .label{font-size:13px;letter-spacing:.35em;margin-bottom:2vh;display:flex;gap:16px;align-items:center}
+.hero .label i{display:inline-block;width:40px;height:1px;background:var(--accent)}
+.hero h1{font-size:15.5vw;font-weight:800;line-height:.86;letter-spacing:-.04em}
+.hero h1 .row{display:block;overflow:hidden}
+.hero h1 .ch{display:inline-block;transform:translateY(105%)}
+.hero h1 .row:nth-child(2){padding-left:12vw}
+.hero .meta{display:flex;justify-content:space-between;align-items:flex-end;margin-top:3vh;font-size:14px}
+.hero .meta .jp{font-family:"Noto Sans JP";font-weight:500;letter-spacing:.3em}
+.scroll-ind{display:flex;align-items:center;gap:12px;font-size:12px;letter-spacing:.3em}
+.scroll-ind span{width:1px;height:48px;background:var(--line);position:relative;overflow:hidden}
+.scroll-ind span::after{content:"";position:absolute;left:0;top:-50%;width:1px;height:50%;background:var(--ink);animation:drip 1.6s infinite}
+@keyframes drip{to{top:100%}}
+
+
+/* profile */
+.profile{display:grid;grid-template-columns:minmax(260px,420px) 1fr;gap:clamp(40px,7vw,120px);align-items:center;max-width:1200px}
+.pf-photo{margin:0;position:relative}
+.pf-photo::before{content:"";position:absolute;inset:18px -18px -18px 18px;border:1px solid var(--accent);border-radius:28px}
+.pf-mask{position:relative;border-radius:28px;overflow:hidden;aspect-ratio:1;clip-path:inset(100% 0 0 0 round 28px)}
+.pf-mask img{width:100%;height:120%;object-fit:cover;display:block;transform:scale(1.25)}
+.pf-name{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 20px}
+.pf-name .jp{font-family:"Noto Sans JP";font-size:clamp(44px,5.4vw,84px);font-weight:700;letter-spacing:.04em;line-height:1.1}
+.pf-name .en{font-size:clamp(18px,1.8vw,26px);font-weight:500;color:var(--accent);letter-spacing:.02em}
+.pf-school{font-family:"Noto Sans JP";font-size:clamp(15px,1.4vw,19px);color:#444;margin-top:14px;padding-bottom:28px;border-bottom:1px solid var(--line)}
+.pf-list{margin:0}
+.pf-list>div{display:grid;grid-template-columns:150px 1fr;gap:20px;align-items:center;padding:22px 0;border-bottom:1px solid var(--line)}
+.pf-list dt{font-size:12px;letter-spacing:.2em;color:var(--muted);font-family:"Noto Sans JP"}
+.pf-list dd{margin:0;font-family:"Noto Sans JP";font-size:16px;font-weight:500}
+.pf-chips{display:flex;gap:10px}
+.pf-chips span{border:1px solid var(--ink);border-radius:99px;padding:8px 22px;font-weight:700;transition:background .3s,color .3s}
+.pf-chips span:hover{background:var(--ink);color:var(--bg)}
+@media(max-width:800px){.profile{grid-template-columns:1fr}.pf-photo{max-width:320px}.pf-list>div{grid-template-columns:1fr;gap:8px}}
+
+/* section common */
+section.s{padding:18vh 40px;position:relative}
+.s-head{display:flex;gap:24px;align-items:baseline;margin-bottom:8vh}
+.s-head .no{font-size:13px;color:var(--accent);letter-spacing:.2em}
+.s-head h2{font-size:13px;letter-spacing:.35em;font-weight:500}
+
+/* about */
+.statement{font-family:"Noto Sans JP";font-size:clamp(28px,4.2vw,64px);font-weight:700;line-height:1.45;max-width:1100px}
+.statement .w{color:#d4cfc6;transition:color .2s}
+.strengths{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin-top:12vh;max-width:1200px}
+.strengths div{border-top:1px solid var(--ink);padding-top:20px}
+.strengths .k{font-size:12px;color:var(--accent);letter-spacing:.2em}
+.strengths h3{font-family:"Noto Sans JP";font-size:20px;margin:12px 0 10px}
+.strengths p{font-family:"Noto Sans JP";font-size:14px;line-height:1.9;color:#555}
+
+/* works */
+.works-list{margin:0 -40px;position:relative}
+.works-list::before{content:"";position:absolute;top:0;left:40px;right:40px;height:1px;background:var(--ink)}
+.work{display:grid;grid-template-columns:80px 1fr 200px 260px;align-items:center;padding:34px 40px;position:relative;overflow:hidden;isolation:isolate}
+.work::after{content:"";position:absolute;left:40px;right:40px;bottom:0;height:1px;background:var(--line);transition:opacity .3s}
+.work:hover::after{opacity:0}
+.work::before{content:"";position:absolute;inset:0;background:var(--ink);transform:scaleY(0);transform-origin:bottom;transition:transform .55s cubic-bezier(.7,0,.2,1);z-index:-1}
+.work:hover::before{transform:scaleY(1)}
+.work:hover{color:var(--bg)}
+.work .idx{font-size:14px;color:var(--muted)}
+.work h3{font-size:clamp(32px,5vw,72px);font-weight:700;letter-spacing:-.03em;transition:transform .55s cubic-bezier(.7,0,.2,1)}
+.work:hover h3{transform:translateX(24px)}
+.work .cat{font-family:"Noto Sans JP";font-size:12px;border:1px solid currentColor;border-radius:99px;padding:6px 14px;justify-self:start}
+.work .tech{font-size:13px;color:var(--muted);text-align:right;transition:opacity .3s,transform .5s cubic-bezier(.7,0,.2,1)}
+.work:hover .tech{opacity:0;transform:translateX(-20px)}
+
+
+/* skills */
+.sk-lead{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;margin-bottom:10vh}
+.sk-count{font-size:clamp(72px,11vw,180px);font-weight:800;letter-spacing:-.05em;line-height:.8}
+.sk-count small{font-size:.18em;font-weight:500;letter-spacing:.2em;margin-left:12px;color:var(--muted)}
+.sk-lead p{font-family:"Noto Sans JP";font-size:15px;line-height:2;max-width:420px;color:#555}
+.sk-row{display:grid;grid-template-columns:300px 1fr;gap:40px;padding:44px 0;border-top:1px solid var(--ink)}
+.sk-row:last-child{border-bottom:1px solid var(--ink)}
+.sk-cat .k{font-size:12px;color:var(--accent);letter-spacing:.2em}
+.sk-cat h3{font-size:clamp(28px,3vw,44px);font-weight:700;letter-spacing:-.03em;margin:8px 0 6px}
+.sk-cat .jp{font-family:"Noto Sans JP";font-size:12px;color:var(--muted);letter-spacing:.15em}
+.sk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.tile{position:relative;background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 16px 16px;min-height:132px;display:flex;flex-direction:column;justify-content:flex-start;gap:18px;overflow:hidden;transition:translate .5s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .5s}
+.tile::after{content:"";position:absolute;inset:0;background:radial-gradient(220px circle at var(--mx,50%) var(--my,50%),rgba(255,90,54,.14),transparent 60%);opacity:0;transition:opacity .3s}
+.tile:hover{translate:0 -6px;border-color:var(--ink);box-shadow:0 18px 40px rgba(0,0,0,.08)}
+.tile:hover::after{opacity:1}
+.tile img{width:34px;height:34px;object-fit:contain;filter:grayscale(1) contrast(1.1);opacity:.75;transition:filter .4s,opacity .4s,transform .5s cubic-bezier(.2,.8,.2,1)}
+.tile:hover img{filter:none;opacity:1;transform:scale(1.12) rotate(-6deg)}
+.tile .mono{width:34px;height:34px;display:grid;place-items:center;border-radius:8px;background:#777;color:#fff;font-size:16px;opacity:.75;transition:transform .5s cubic-bezier(.2,.8,.2,1),background .4s,opacity .4s}
+.tile:hover .mono{background:var(--c,var(--accent));opacity:1;transform:scale(1.12) rotate(-6deg)}
+.tile .nm{font-size:16px;font-weight:700;letter-spacing:-.01em}
+.tile .use{font-family:"Noto Sans JP";font-size:11px;color:var(--muted);margin-top:4px;line-height:1.5;min-height:1.5em}
+.tile .use b{color:var(--accent);font-weight:500}
+.tile.main .nm::after{content:"MAIN";font-size:9px;letter-spacing:.15em;color:#fff;background:var(--accent);padding:2px 6px;border-radius:99px;margin-left:8px;vertical-align:middle}
+@media(max-width:800px){.works-list{margin:0 -20px}.works-list::before,.work::after{left:20px;right:20px}.work{padding:28px 20px}.work .go{right:20px}nav ul{display:none}#menuBtn{display:block}nav,nav.scrolled{padding:14px 20px}section.s,.hero,.contact{padding-left:20px;padding-right:20px}.work{grid-template-columns:40px 1fr}.work .cat,.work .tech{display:none}#vs{display:none!important}.sk-row{grid-template-columns:1fr}.sk-lead{flex-direction:column;align-items:flex-start}}
+
+
+
+.work .peek{position:absolute;left:46%;top:0;bottom:0;display:flex;gap:12px;align-items:flex-start;pointer-events:none;z-index:-1}
+.work .peek img{width:74px;aspect-ratio:9/19.5;object-fit:cover;object-position:top;border-radius:12px;border:3px solid #2a2a2a;transform:translateY(110%);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.work:hover .peek img{transform:translateY(22px)}
+.work:hover .peek img:nth-child(2){transform:translateY(38px);transition-delay:.05s}
+.work:hover .peek img:nth-child(3){transform:translateY(54px);transition-delay:.1s}
+.work:hover .cat{opacity:0}
+.work .cat{transition:opacity .3s}
+@media(max-width:800px){.work .peek{display:none}}
+
+/* work detail */
+.work{cursor:none}
+.work .go{position:absolute;right:40px;top:50%;transform:translate(20px,-50%);opacity:0;font-size:12px;letter-spacing:.2em;transition:.5s cubic-bezier(.7,0,.2,1)}
+.work:hover .go{opacity:1;transform:translate(0,-50%)}
+#detail{position:fixed;inset:0;z-index:50;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;clip-path:inset(100% 0 0 0);visibility:hidden}
+#detail.open{visibility:visible}
+#wipe{position:fixed;inset:0;z-index:60;background:var(--ink);transform:scaleY(0);transform-origin:bottom;pointer-events:none}
+.dt-bar{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:18px 40px;background:rgba(244,242,238,.8);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font-size:12px;letter-spacing:.2em}
+.dt-bar button{background:none;border:1px solid var(--ink);border-radius:99px;padding:10px 18px;font:500 12px/1 "Urbanist";letter-spacing:.2em;cursor:pointer;color:var(--ink);transition:background .3s,color .3s}
+.dt-bar button:hover{background:var(--ink);color:var(--bg)}
+.dt-hero{padding:10vh 40px 6vh}
+.dt-hero .cat{font-family:"Noto Sans JP";font-size:13px;color:var(--accent);letter-spacing:.15em}
+.dt-hero h1{font-size:clamp(64px,12vw,200px);font-weight:800;letter-spacing:-.05em;line-height:.9;margin:2vh 0}
+.dt-hero h1 .ch{display:inline-block}
+.dt-hero .sub{font-family:"Noto Sans JP";font-size:clamp(16px,1.6vw,22px);font-weight:500}
+.dt-meta{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;padding:0 40px 8vh}
+.dt-meta>div{border-top:1px solid var(--ink);padding-top:14px}
+.dt-meta .k{font-size:11px;letter-spacing:.25em;color:var(--muted)}
+.dt-meta .v{font-family:"Noto Sans JP";font-size:15px;font-weight:500;margin-top:8px;line-height:1.6}
+.dt-gal{display:flex;gap:28px;padding:4vh 40px 10vh;overflow-x:auto;scrollbar-width:none}
+.dt-gal::-webkit-scrollbar{display:none}
+.dt-gal .ph{flex:0 0 auto;width:min(260px,60vw);aspect-ratio:9/19.5;border-radius:32px;overflow:hidden;background:#000;border:6px solid #111;box-shadow:0 30px 60px rgba(0,0,0,.18);transition:translate .6s cubic-bezier(.2,.8,.2,1)}
+.dt-gal .ph:nth-child(even){margin-top:60px}
+.dt-gal .ph:hover{translate:0 -10px}
+.dt-gal img{width:100%;height:100%;object-fit:cover;display:block}
+.dt-sec{display:grid;grid-template-columns:300px 1fr;gap:40px;padding:8vh 40px;border-top:1px solid var(--line)}
+.dt-sec h2{font-size:12px;letter-spacing:.3em;font-weight:500}
+.dt-sec h2 span{color:var(--accent);margin-right:12px}
+.dt-sec .body{font-family:"Noto Sans JP";font-size:17px;line-height:2;max-width:820px}
+.dt-nums{display:flex;gap:56px;flex-wrap:wrap;margin-top:28px}
+.dt-nums b{display:block;font:800 56px/1 "Urbanist";letter-spacing:-.04em}
+.dt-nums span{font-family:"Noto Sans JP";font-size:12px;color:var(--muted)}
+.dt-tags{display:flex;flex-wrap:wrap;gap:10px}
+.dt-tags span{border:1px solid var(--ink);border-radius:99px;padding:8px 16px;font-size:14px}
+.ch-list{display:grid;gap:16px;max-width:900px}
+.chal{background:#fff;border:1px solid var(--line);border-radius:16px;padding:28px 30px;display:grid;grid-template-columns:56px 1fr;gap:6px 20px}
+.chal .n{font:800 32px/1 "Urbanist";color:var(--accent);grid-row:span 3}
+.chal h3{font-family:"Noto Sans JP";font-size:19px;line-height:1.5}
+.chal .lb{font-size:11px;letter-spacing:.2em;color:var(--muted);margin-top:10px}
+.chal p{font-family:"Noto Sans JP";font-size:15px;line-height:1.9;color:#333}
+.dt-links{display:flex;gap:14px;flex-wrap:wrap}
+.dt-links a{display:inline-flex;gap:10px;align-items:center;background:var(--ink);color:var(--bg);border-radius:99px;padding:14px 24px;font-size:13px;letter-spacing:.15em}
+.dt-next{display:block;background:var(--ink);color:var(--bg);padding:14vh 40px;cursor:pointer;position:relative;overflow:hidden}
+.dt-next .k{font-size:12px;letter-spacing:.3em;color:var(--muted)}
+.dt-next .t{font-size:clamp(56px,10vw,160px);font-weight:800;letter-spacing:-.05em;line-height:1;margin-top:2vh;transition:transform .6s cubic-bezier(.7,0,.2,1)}
+.dt-next:hover .t{transform:translateX(30px)}
+.dt-next .t::after{content:" →";color:var(--accent)}
+@media(max-width:800px){.dt-meta{grid-template-columns:1fr 1fr}.dt-sec{grid-template-columns:1fr;gap:20px}.dt-hero,.dt-meta,.dt-gal,.dt-sec,.dt-next{padding-left:20px;padding-right:20px}.dt-bar{padding:14px 20px}}
+
+/* experience */
+.tl{position:relative;max-width:900px;margin-left:12vw}
+.tl .bar{position:absolute;left:0;top:0;width:1px;height:100%;background:var(--line)}
+.tl .bar i{position:absolute;left:0;top:0;width:1px;height:100%;background:var(--ink);transform-origin:top;transform:scaleY(0)}
+.ev{padding:0 0 9vh 48px;position:relative}
+.ev::before{content:"";position:absolute;left:-5px;top:8px;width:11px;height:11px;border-radius:50%;background:var(--bg);border:1px solid var(--ink)}
+.ev .d{font-size:14px;color:var(--accent);letter-spacing:.15em}
+.ev h4{font-family:"Noto Sans JP";font-size:24px;margin:8px 0}
+.ev p{font-family:"Noto Sans JP";font-size:14px;color:#555;line-height:1.8}
+
+/* contact */
+.contact{min-height:100vh;display:flex;flex-direction:column;justify-content:center;background:var(--ink);color:var(--bg);padding:0 40px}
+.contact .big{font-size:13vw;font-weight:800;letter-spacing:-.05em;line-height:.9}
+.contact .row{display:flex;justify-content:space-between;align-items:center;margin-top:8vh}
+.mag{display:inline-flex;align-items:center;justify-content:center;width:180px;height:180px;border-radius:50%;background:var(--accent);color:#fff;font-size:14px;letter-spacing:.2em}
+.contact .links{display:flex;gap:32px;font-size:14px;letter-spacing:.2em}
+
+.reveal{opacity:0;transform:translateY(40px)}
+
+/* variant switcher (prototype only) */
+#vs{position:fixed;left:50%;transform:translateX(-50%);bottom:28px;z-index:20;display:flex;gap:6px;background:#fff;padding:6px;border-radius:99px;box-shadow:0 6px 24px rgba(0,0,0,.12);font-size:12px;cursor:auto}
+#vs button{border:0;background:none;padding:8px 14px;border-radius:99px;cursor:pointer;font:inherit}
+#vs button.on{background:var(--ink);color:#fff}
+#vs .t{padding:8px 10px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div id="loader"><div class="t">MINATO ISHIDA — PORTFOLIO</div><div class="n" id="ln">0</div></div>
+<div class="cur ring" id="ring"></div><div class="cur dot" id="dot"></div>
+<canvas id="gl"></canvas>
+
+<div id="vs"><span class="t">3D:</span><button data-v="0">Wire</button><button data-v="1" class="on">Particles → Phone → Web</button><button data-v="2">Knot</button></div>
+
+<nav><a class="logo hov" href="#top">MI.</a><ul><li><a class="hov" href="#about">ABOUT</a></li><li><a class="hov" href="#works">WORKS</a></li><li><a class="hov" href="#skills">SKILLS</a></li><li><a class="hov" href="#exp">EXPERIENCE</a></li><li><a class="hov" href="#contact">CONTACT</a></li></ul><button id="menuBtn">MENU</button></nav>
+<div id="menu"><a href="#about">About</a><a href="#works">Works</a><a href="#skills">Skills</a><a href="#exp">Experience</a><a href="#contact">Contact</a></div>
+
+<main id="top">
+  <section class="hero">
+    <div class="label"><i></i>MOBILE &amp; WEB ENGINEER</div>
+    <h1><span class="row" data-split>Minato</span><span class="row" data-split>Ishida</span></h1>
+    <div class="meta"><span class="jp">石田 湊 / HAL東京</span><div class="scroll-ind">SCROLL<span></span></div></div>
+  </section>
+
+
+  <section class="s" id="about">
+    <div class="s-head"><span class="no">01</span><h2>ABOUT</h2></div>
+    <div class="profile">
+      <figure class="pf-photo"><div class="pf-mask"><img src="/files/profile.jpg" alt="石田 湊"></div></figure>
+      <div class="pf-info">
+        <h3 class="pf-name"><span class="jp">石田 湊</span><span class="en">Minato Ishida</span></h3>
+        <p class="pf-school">HAL東京 高度情報学科（4年制）</p>
+        <dl class="pf-list">
+          <div><dt>得意領域</dt><dd class="pf-chips"><span>モバイル</span><span>Web</span></dd></div>
+          <div><dt>出身・居住地</dt><dd>兵庫県・伊丹市出身 → 東京都・調布市在住</dd></div>
+          <div><dt>学年・卒業予定</dt><dd>3年生・2028年3月卒業予定</dd></div>
+        </dl>
+      </div>
+    </div>
+    <div class="strengths">
+      <div class="reveal"><span class="k">STRENGTH 01</span><h3>学び続ける力</h3><p>学校でReact・Next.js・CSを学び、Flutter・SwiftUIは独学で習得。</p></div>
+      <div class="reveal"><span class="k">STRENGTH 02</span><h3>行動力と対話力</h3><p>大阪から東京へ。カンファレンスで交流し、FlutterKaigi運営にも参加。</p></div>
+      <div class="reveal"><span class="k">STRENGTH 03</span><h3>アウトプット</h3><p>App Storeリリース、チーム開発のPM。学びを即実績にする。</p></div>
+    </div>
+  </section>
+
+  <section class="s" id="works">
+    <div class="s-head"><span class="no">02</span><h2>SELECTED WORKS</h2></div>
+    <div class="works-list">
+      <a class="work hov-big" data-k="nostargia"><span class="peek"><img src="/files/d-nostargia-01.png" alt="" loading="lazy"><img src="/files/d-nostargia-02.png" alt="" loading="lazy"><img src="/files/d-nostargia-03.png" alt="" loading="lazy"></span><span class="idx">01</span><h3>Nostargia</h3><span class="cat">チーム開発 · PM</span><span class="tech">React / Three.js / Gemini</span><span class="go">VIEW →</span></a>
+      <a class="work hov-big" data-k="forest"><span class="peek"><img src="/files/d-forest-01.png" alt="" loading="lazy"><img src="/files/d-forest-02.png" alt="" loading="lazy"><img src="/files/d-forest-03.png" alt="" loading="lazy"></span><span class="idx">02</span><h3>Forest</h3><span class="cat">業務委託</span><span class="tech">Flutter / Supabase</span><span class="go">VIEW →</span></a>
+      <a class="work hov-big" data-k="recolle"><span class="peek"><img src="/files/d-recolle-01.png" alt="" loading="lazy"><img src="/files/d-recolle-02.png" alt="" loading="lazy"><img src="/files/d-recolle-03.png" alt="" loading="lazy"></span><span class="idx">03</span><h3>recolle</h3><span class="cat">個人開発</span><span class="tech">Flutter / Supabase</span><span class="go">VIEW →</span></a>
+      <a class="work hov-big" data-k="beercheers"><span class="peek"><img src="/files/d-beercheers-01.png" alt="" loading="lazy"><img src="/files/d-beercheers-02.png" alt="" loading="lazy"><img src="/files/d-beercheers-03.png" alt="" loading="lazy"></span><span class="idx">04</span><h3>beercheers</h3><span class="cat">個人開発</span><span class="tech">Swift / Firebase / watchOS</span><span class="go">VIEW →</span></a>
+    </div>
+  </section>
+
+
+  <section class="s" id="skills">
+    <div class="s-head"><span class="no">03</span><h2>SKILLS</h2></div>
+    <div class="sk-lead"><div class="sk-count"><span id="skn">0</span><small>TECHNOLOGIES</small></div><p>プロジェクトを通じて、モバイル・Web（フロントエンド・バックエンド）を横断して開発。各技術に、実際に使ったプロダクトを添えています。</p></div>
+    <div class="sk-row"><div class="sk-cat"><span class="k">01</span><h3>Mobile</h3><span class="jp">モバイル</span></div><div class="sk-grid"><div class="tile main"><img src="/files/t-Flutter.png" alt=""><div><div class="nm">Flutter</div><div class="use"><b>業務委託</b> Forest / recolle</div></div></div><div class="tile main"><img src="/files/t-swift.png" alt=""><div><div class="nm">Swift</div><div class="use">SwiftUI · beercheers / フラー</div></div></div></div></div>
+    <div class="sk-row"><div class="sk-cat"><span class="k">02</span><h3>Frontend</h3><span class="jp">フロントエンド</span></div><div class="sk-grid"><div class="tile main"><img src="/files/t-react.png" alt=""><div><div class="nm">React</div><div class="use">Nostargia</div></div></div><div class="tile main"><img src="/files/t-Nextjs.png" alt=""><div><div class="nm">Next.js</div><div class="use"><b>業務委託</b> 見積支援Web</div></div></div><div class="tile main"><img src="/files/t-TypeScript.png" alt=""><div><div class="nm">TypeScript</div><div class="use">Nostargia / 見積支援Web</div></div></div><div class="tile"><img src="/files/t-Threejs.png" alt=""><div><div class="nm">Three.js</div><div class="use">Nostargia / このサイト</div></div></div><div class="tile"><img src="/files/t-html.png" alt=""><div><div class="nm">HTML</div><div class="use"></div></div></div><div class="tile"><img src="/files/t-css.png" alt=""><div><div class="nm">CSS</div><div class="use"></div></div></div><div class="tile"><img src="/files/t-javascript.png" alt=""><div><div class="nm">JavaScript</div><div class="use"></div></div></div></div></div>
+    <div class="sk-row"><div class="sk-cat"><span class="k">03</span><h3>Backend / AI</h3><span class="jp">バックエンド・AI</span></div><div class="sk-grid"><div class="tile"><img src="/files/t-supabase.png" alt=""><div><div class="nm">Supabase</div><div class="use">Nostargia / Forest / recolle</div></div></div><div class="tile"><img src="/files/t-Firebase.png" alt=""><div><div class="nm">Firebase</div><div class="use">beercheers</div></div></div><div class="tile"><img src="/files/t-Gemini.png" alt=""><div><div class="nm">Gemini API</div><div class="use">Nostargia（感情分析）</div></div></div><div class="tile"><img src="/files/t-python.png" alt=""><div><div class="nm">Python (Flask)</div><div class="use"></div></div></div><div class="tile"><img src="/files/t-FastAPI.png" alt=""><div><div class="nm">FastAPI</div><div class="use">見積支援Web（API連携）</div></div></div><div class="tile"><img src="/files/t-mysql.png" alt=""><div><div class="nm">MySQL</div><div class="use"></div></div></div></div></div>
+    <div class="sk-row"><div class="sk-cat"><span class="k">04</span><h3>Dev &amp; Ops</h3><span class="jp">開発・運用</span></div><div class="sk-grid"><div class="tile"><span class="mono" style="--c:#d97757">✳</span><div><div class="nm">Claude Code</div><div class="use"></div></div></div><div class="tile"><img src="/files/t-codemagic.png" alt=""><div><div class="nm">Codemagic</div><div class="use"></div></div></div><div class="tile"><img src="/files/t-azure.png" alt=""><div><div class="nm">Azure</div><div class="use"></div></div></div><div class="tile"><img src="/files/t-github.png" alt=""><div><div class="nm">GitHub Actions</div><div class="use"></div></div></div><div class="tile"><img src="/files/t-Docker.png" alt=""><div><div class="nm">Docker</div><div class="use">見積支援Web</div></div></div><div class="tile"><img src="/files/t-figma.png" alt=""><div><div class="nm">Figma</div><div class="use"></div></div></div></div></div>
+  </section>
+
+  <section class="s" id="exp">
+    <div class="s-head"><span class="no">04</span><h2>EXPERIENCE</h2></div>
+    <div class="tl" id="tl"><div class="bar"><i></i></div>
+      <div class="ev reveal"><span class="d">2024.01</span><h4>Webアプリケーション開発の学習を始める</h4><p>HTML / CSS / JavaScript から React・Next.js へ。</p></div>
+      <div class="ev reveal"><span class="d">2025.01</span><h4>知人の案件紹介でFlutterの勉強を始める</h4><p>モバイルアプリ開発に出会う。</p></div>
+      <div class="ev reveal"><span class="d">2025.08</span><h4>学内チーム制作 Nostargia — PM兼テックリード</h4><p>8人チームを率いて要件定義から技術選定・レビューまで担当し、学内コンテストで技術力賞を受賞。</p></div>
+      <div class="ev reveal"><span class="d">2025.10</span><h4>個人開発 recolle — App Store 公開</h4><p>要件定義からデザイン・実装・審査対応まで一人で担当。</p></div>
+      <div class="ev reveal"><span class="d">2026.04</span><h4>HAL東京 転入学</h4><p>成長環境を求めて、大阪から東京へ。</p></div>
+      <div class="ev reveal"><span class="d">2026.05</span><h4>FlutterKaigi 2026 運営チーム参加</h4><p>カンファレンスを支える側としてコミュニティに関わる。</p></div>
+      <div class="ev reveal"><span class="d">2026.05 — 09</span><h4>iOS ネイティブアプリ beercheers の開発・リリース</h4><p>Apple Watch 対応まで完成させ、App Store で公開。</p></div>
+      <div class="ev reveal"><span class="d">2026.08</span><h4>株式会社ドットログ 業務委託</h4><p>建設業向け見積支援Webのフロントエンドを担当。</p></div>
+      <div class="ev reveal"><span class="d">2026.10</span><h4>FlutterKaigi 2026 LT登壇</h4><p>ルーキーズLT枠で登壇。</p></div>
+    </div>
+  </section>
+
+  <section class="contact" id="contact">
+    <div class="big">Let's talk.</div>
+    <div class="row"><div class="links"><a class="hov" href="#">GITHUB ↗</a><a class="hov" href="#">X ↗</a><a class="hov" href="#">ZENN ↗</a></div><a class="mag hov-big" id="mag">MAIL ME</a></div>
+  </section>
+</main>
+<div id="wipe"></div>
+<div id="detail" data-lenis-prevent></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+gsap.registerPlugin(ScrollTrigger);
+
+/* ---------- smooth scroll ---------- */
+const lenis = new Lenis({lerp:.09});
+lenis.on('scroll', ScrollTrigger.update);
+gsap.ticker.add(t=>lenis.raf(t*1000)); gsap.ticker.lagSmoothing(0);
+document.querySelectorAll('nav ul a, nav .logo').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();lenis.scrollTo(a.getAttribute('href'),{duration:1.6})}));
+
+
+/* nav state */
+const nav=document.querySelector('nav'),menu=document.getElementById('menu'),menuBtn=document.getElementById('menuBtn');
+lenis.on('scroll',({scroll})=>{nav.classList.toggle('scrolled',scroll>40);const c=document.getElementById('contact').getBoundingClientRect();nav.classList.toggle('dark',c.top<60&&c.bottom>60)});
+menuBtn.addEventListener('click',()=>{const o=menu.classList.toggle('open');menuBtn.textContent=o?'CLOSE':'MENU';nav.classList.toggle('dark',o)});
+menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();menu.classList.remove('open');menuBtn.textContent='MENU';lenis.scrollTo(a.getAttribute('href'),{duration:1.6})}));
+
+/* ---------- split text ---------- */
+document.querySelectorAll('[data-split]').forEach(el=>{el.innerHTML=[...el.textContent].map(c=>`<span class="ch">${c}</span>`).join('')});
+
+/* ---------- loader -> intro ---------- */
+const ln={v:0};
+gsap.to(ln,{v:100,duration:1.4,ease:'power2.inOut',onUpdate:()=>document.getElementById('ln').textContent=Math.round(ln.v)});
+const intro=gsap.timeline({delay:1.5});
+intro.to('#loader',{yPercent:-100,duration:1,ease:'expo.inOut'})
+     .to('.hero h1 .ch',{y:0,duration:1.2,ease:'expo.out',stagger:.04},'-=.4')
+     .from('.hero .label,.hero .meta',{opacity:0,y:20,duration:.8,stagger:.1},'-=.9');
+
+/* ---------- scroll animations ---------- */
+const pfT=gsap.timeline({scrollTrigger:{trigger:'.profile',start:'top 75%'}});
+pfT.to('.pf-mask',{clipPath:'inset(0% 0 0 0 round 28px)',duration:1.4,ease:'expo.inOut'})
+   .to('.pf-mask img',{scale:1,duration:1.8,ease:'expo.out'},'<.2')
+   .from('.pf-name .jp,.pf-name .en,.pf-school',{y:40,opacity:0,stagger:.08,duration:1,ease:'expo.out'},'<.1')
+   .from('.pf-list>div',{y:30,opacity:0,stagger:.08,duration:.9,ease:'expo.out'},'<.3');
+gsap.to('.pf-mask img',{yPercent:-12,ease:'none',scrollTrigger:{trigger:'.profile',start:'top bottom',end:'bottom top',scrub:true}});
+gsap.utils.toArray('.reveal').forEach(el=>gsap.to(el,{opacity:1,y:0,duration:1,ease:'expo.out',scrollTrigger:{trigger:el,start:'top 85%'}}));
+gsap.from('.work',{yPercent:60,opacity:0,stagger:.1,duration:1,ease:'expo.out',scrollTrigger:{trigger:'.works-list',start:'top 80%'}});
+gsap.to('#tl .bar i',{scaleY:1,ease:'none',scrollTrigger:{trigger:'#tl',start:'top 70%',end:'bottom 70%',scrub:true}});
+gsap.from('.contact .big',{yPercent:40,opacity:0,duration:1.2,ease:'expo.out',scrollTrigger:{trigger:'.contact',start:'top 60%'}});
+
+
+/* skills */
+const skTotal=document.querySelectorAll('.tile').length,skc={v:0};
+gsap.to(skc,{v:skTotal,duration:1.6,ease:'power3.out',onUpdate:()=>document.getElementById('skn').textContent=String(Math.round(skc.v)).padStart(2,'0'),scrollTrigger:{trigger:'#skills',start:'top 70%'}});
+gsap.utils.toArray('.sk-row').forEach(r=>{
+  gsap.from(r.querySelector('.sk-cat'),{x:-40,opacity:0,duration:1,ease:'expo.out',scrollTrigger:{trigger:r,start:'top 85%'}});
+  gsap.from(r.querySelectorAll('.tile'),{y:50,opacity:0,stagger:.06,duration:1,ease:'expo.out',clearProps:'transform,opacity',scrollTrigger:{trigger:r,start:'top 85%'}});
+});
+document.querySelectorAll('.tile').forEach(t=>t.addEventListener('mousemove',e=>{const r=t.getBoundingClientRect();t.style.setProperty('--mx',(e.clientX-r.left)+'px');t.style.setProperty('--my',(e.clientY-r.top)+'px')}));
+
+
+/* ---------- cursor ---------- */
+const dot=document.getElementById('dot'),ring=document.getElementById('ring');
+const m={x:innerWidth/2,y:innerHeight/2,nx:0,ny:0};
+const dx=gsap.quickTo(dot,'x',{duration:.1}),dy=gsap.quickTo(dot,'y',{duration:.1});
+const rx=gsap.quickTo(ring,'x',{duration:.45,ease:'power3'}),ry=gsap.quickTo(ring,'y',{duration:.45,ease:'power3'});
+addEventListener('mousemove',e=>{m.x=e.clientX;m.y=e.clientY;m.nx=e.clientX/innerWidth-.5;m.ny=e.clientY/innerHeight-.5;dx(m.x);dy(m.y);rx(m.x);ry(m.y)});
+document.querySelectorAll('.hov-big').forEach(el=>{el.addEventListener('mouseenter',()=>ring.classList.add('big'));el.addEventListener('mouseleave',()=>ring.classList.remove('big'))});
+
+/* magnetic button */
+const mag=document.getElementById('mag');
+mag.addEventListener('mousemove',e=>{const r=mag.getBoundingClientRect();gsap.to(mag,{x:(e.clientX-r.left-r.width/2)*.4,y:(e.clientY-r.top-r.height/2)*.4,duration:.4})});
+mag.addEventListener('mouseleave',()=>gsap.to(mag,{x:0,y:0,duration:.8,ease:'elastic.out(1,.4)'}));
+
+
+/* ---------- work detail ---------- */
+let isOpen=false;
+const WORKS={
+ nostargia:{title:'Nostargia',cat:'チーム開発 · U-22プロコン',sub:'日記を、星空に。デジタルプラネタリウム型の日記アプリ（Web）',
+  meta:[['ROLE','PM兼テックリード'],['TEAM','8人'],['YEAR','2025'],['AWARD','学内コンテスト 技術力賞']],
+  overview:'日記の文章を Gemini で感情分析し、その結果を3D空間の星として描画するWebアプリ。SNS疲れをした人が、評価を気にせず自分の気持ちを振り返れる場所をつくった。<br>PM兼テックリードとして、要件定義・技術選定・進捗管理・コードレビューを統括した。',
+  nums:[],tech:['React','Three.js','TypeScript','Supabase','Gemini API'],
+  ch:[['感情判定のブレ','文章だけでは感情の判定がぶれやすく、フィードバックの一貫性を保てなかった。','感情を5つの指標で数値化して3軸に集約し、その分析結果を Gemini に渡すことで出力の一貫性を高めた。'],
+      ['星が増えるほど重くなる','星を1つずつ描画するとドローコールが増え、モバイル端末でフレームレートが落ちた。','静的な星は Instances で一括描画し、PerformanceMonitor で描画品質を動的に調整して負荷を抑えた。'],
+      ['短い期間と経験の差','開発期間が短く、メンバーのコーディング経験にも差があった。','要件定義後、上流工程とデモ開発を分担して並行し、技術選定とキャッチアップを両立した。']],
+  links:[['GitHub ↗','https://github.com/JIsaiah/Nostargia']]},
+ forest:{title:'Forest',cat:'業務委託 · 株式会社ドットログ',sub:'フットサル大会を運営するための管理アプリ',
+  meta:[['ROLE','モバイル実装'],['TEAM','2人'],['PERIOD','2025.03 〜'],['PLATFORM','iOS / Android']],
+  overview:'Flutter 未経験から約2ヶ月で実案件に参画。ホーム画面など、実際のユーザーが日常的に使う機能を Flutter で構築した。初めての PR ベースの開発で、チーム開発の基本を実務の中で身につけた。',
+  nums:[['2ヶ月','Flutter 学習開始から実案件参画まで']],tech:['Flutter','Dart','Supabase'],
+  ch:[['未経験からの実案件','Flutter 未経験で参画し、開発中に手が止まることが多かった。','ブラウザでの調査に加え、解決できない点は先輩エンジニアに積極的に相談し、一つずつ解消した。'],
+      ['初めての PR 開発','PR ベースの開発が初めてで、GitHub の操作にも不慣れだった。','動画や技術ブログで手順を確認し、不明点を解消してから作業することで誤操作を防いだ。']],
+  links:[]},
+ recolle:{title:'recolle',cat:'個人開発 · App Store 公開',sub:'ライブや映画の「感動」を、チケットと一緒に残すアプリ',
+  meta:[['ROLE','企画・デザイン・実装・審査対応'],['TEAM','個人'],['RELEASE','2025.10'],['PLATFORM','iOS']],
+  overview:'ライブや映画などの体験をチケット画像とともに記録し、自分の「感動」を振り返るためのツール。要件定義からデザイン、実装、App Store 審査対応まで一人で担当した。お気に入りアーティストの今後の公演を自動で集める機能も実装。',
+  nums:[['197','コミット'],['45','テストファイル'],['6','Edge Functions']],tech:['Flutter','Dart','Riverpod','go_router','Supabase','Gemini API'],
+  ch:[['公演情報を手入力せずに集めたい','お気に入りアーティストの今後の公演を自動で集めたいが、Gemini の検索グラウンディングは無料枠では使えなかった。','MusicBrainz で公式サイトを特定し、ライブ・ツアーのページを Gemini の URL context で読み取って公演を抽出。結果は24時間キャッシュする。'],
+      ['記録作成画面の肥大化','記録作成画面にロジックが集中し、変更のたびに影響範囲が読めなくなっていた。','入力内容と操作を RecordFormViewModel に集約し、画面を部品に分割（680行削減）。ViewModel には単体テストを追加した。'],
+      ['高解像度画像が重い','チケット写真のアップロードが重く、一覧表示のメモリ負荷も高かった。','長辺1920px・JPEG品質78へ再圧縮し、表示時は縮小デコード。Storage 側でも容量と MIME を制限した。']],
+  links:[['App Store ↗','#'],['GitHub ↗','#']]},
+ beercheers:{title:'beercheers',cat:'個人開発 · App Store 公開',sub:'スマホを振るだけで、離れた仲間と乾杯できる iOS アプリ',
+  meta:[['ROLE','企画・デザイン・実装'],['TEAM','個人'],['PERIOD','2026.05 — 09'],['PLATFORM','iOS / watchOS']],
+  overview:'オンライン飲み会で、スマホを振るだけで離れた仲間と乾杯を共有できる iOS ネイティブアプリ。振動検知・乾杯音・ハプティクス・泡の演出を同じルームの端末へ同期し、招待リンクで簡単に参加できる。Apple Watch にも対応し、手首の乾杯を iPhone 経由で仲間に届ける。',
+  nums:[['107','コミット'],['6,900','Swift 行数'],['55','テスト']],tech:['Swift 6','SwiftUI','Firebase','CoreMotion','WatchConnectivity'],
+  ch:[['乾杯音の二重再生と連打','自分の書き込みが Realtime Database から戻ってきて二重に鳴り、連続書き込みも起きていた。','エコーの照合、1.5秒の書き込みクールダウン、初回スナップショットを基準にする処理で抑制した。'],
+      ['Firebase 直結でテストできない','RoomService が Firebase に直結していて、ViewModel をテストできなかった。','Repository 層に分離してプロトコルで DI 化。Fake を差し込み、RoomViewModel に26件のテストを追加した。'],
+      ['衝撃検知の誤検知','起動直後のノイズや連打で、乾杯を誤検知していた。','通常 2.4G の閾値に、起動直後の猶予期間と 0.42 秒のクールダウンを組み合わせた。Watch 側にも同じ仕組みを実装。']],
+  links:[['App Store ↗','#'],['GitHub ↗','#']]},
+};
+const ORDER=Object.keys(WORKS);
+const detail=document.getElementById('detail'),wipe=document.getElementById('wipe');
+function renderDetail(k){
+  const w=WORKS[k],next=ORDER[(ORDER.indexOf(k)+1)%ORDER.length];
+  detail.innerHTML=`
+  <div class="dt-bar"><span>WORKS / ${String(ORDER.indexOf(k)+1).padStart(2,'0')}</span><button id="dtClose" class="hov-big">CLOSE ✕</button></div>
+  <header class="dt-hero"><div class="cat">${w.cat}</div><h1>${[...w.title].map(c=>`<span class="ch">${c}</span>`).join('')}</h1><p class="sub">${w.sub}</p></header>
+  <div class="dt-meta">${w.meta.map(([a,b])=>`<div><div class="k">${a}</div><div class="v">${b}</div></div>`).join('')}</div>
+  <div class="dt-gal">${[1,2,3,4].map(i=>`<div class="ph"><img src="/files/d-${k}-0${i}.png" alt=""></div>`).join('')}</div>
+  <section class="dt-sec"><h2><span>01</span>OVERVIEW</h2><div><p class="body">${w.overview}</p>${w.nums.length?`<div class="dt-nums">${w.nums.map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('')}</div>`:''}</div></section>
+  <section class="dt-sec"><h2><span>02</span>TECH</h2><div class="dt-tags">${w.tech.map(t=>`<span>${t}</span>`).join('')}</div></section>
+  <section class="dt-sec"><h2><span>03</span>CHALLENGES</h2><div class="ch-list">${w.ch.map(([h,a,b],i)=>`<div class="chal"><span class="n">0${i+1}</span><h3>${h}</h3><div><div class="lb">PROBLEM</div><p>${a}</p></div><div><div class="lb">SOLUTION</div><p>${b}</p></div></div>`).join('')}</div></section>
+  ${w.links.length?`<section class="dt-sec"><h2><span>04</span>LINKS</h2><div class="dt-links">${w.links.map(([a,b])=>`<a href="${b}" target="_blank" rel="noopener">${a}</a>`).join('')}</div></section>`:''}
+  <a class="dt-next hov-big" data-next="${next}"><div class="k">NEXT PROJECT</div><div class="t">${WORKS[next].title}</div></a>`;
+  detail.scrollTop=0;
+  detail.querySelector('#dtClose').onclick=()=>history.pushState('', '', location.pathname+location.search)||closeDetail();
+  detail.querySelector('.dt-next').onclick=()=>openDetail(next,true);
+  detail.querySelectorAll('.hov-big').forEach(el=>{el.addEventListener('mouseenter',()=>ring.classList.add('big'));el.addEventListener('mouseleave',()=>ring.classList.remove('big'))});
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){gsap.to(e.target,{opacity:1,y:0,duration:1,ease:'expo.out'});io.unobserve(e.target)}}),{root:detail,threshold:.15});
+  detail.querySelectorAll('.dt-sec,.chal,.ph').forEach(el=>{gsap.set(el,{opacity:0,y:40});io.observe(el)});
+}
+function openDetail(k,swap){
+  if(!WORKS[k]) return;
+  if(location.hash!=='#/works/'+k) history.pushState('', '', '#/works/'+k);
+  const tl=gsap.timeline();
+  tl.set(wipe,{transformOrigin:'bottom'}).to(wipe,{scaleY:1,duration:.6,ease:'expo.inOut'})
+    .add(()=>{renderDetail(k);detail.classList.add('open');gsap.set(detail,{clipPath:'inset(0% 0 0 0)'});lenis.stop();isOpen=true;ring.classList.remove('big')})
+    .set(wipe,{transformOrigin:'top'}).to(wipe,{scaleY:0,duration:.7,ease:'expo.inOut'})
+    .from(detail.querySelectorAll('.dt-hero h1 .ch'),{yPercent:110,duration:1,ease:'expo.out',stagger:.035},'-=.35')
+    .from(detail.querySelectorAll('.dt-hero .cat,.dt-hero .sub,.dt-meta>div'),{opacity:0,y:20,duration:.8,stagger:.05},'<.1');
+}
+function closeDetail(){
+  if(!isOpen) return; isOpen=false;
+  gsap.timeline().set(wipe,{transformOrigin:'bottom'}).to(wipe,{scaleY:1,duration:.55,ease:'expo.inOut'})
+    .add(()=>{detail.classList.remove('open');gsap.set(detail,{clipPath:'inset(100% 0 0 0)'});lenis.start()})
+    .set(wipe,{transformOrigin:'top'}).to(wipe,{scaleY:0,duration:.65,ease:'expo.inOut'});
+}
+document.querySelectorAll('.work').forEach(w=>w.addEventListener('click',()=>openDetail(w.dataset.k)));
+addEventListener('popstate',()=>{const m=location.hash.match(/^#\/works\/(\w+)/);m?openDetail(m[1]):closeDetail()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&isOpen){history.pushState('', '', location.pathname+location.search);closeDetail()}});
+{const m=location.hash.match(/^#\/works\/(\w+)/);if(m) setTimeout(()=>openDetail(m[1]),1800)}
+
+
+</script>
+<script type="module">
+import * as THREE from 'three';
+const canvas=document.getElementById('gl');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(35,1,.1,100); cam.position.z=9;
+function resize(){renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+resize();addEventListener('resize',resize);
+
+const INK=0x111111, ACC=0xff5a36;
+const root=new THREE.Group(); scene.add(root);
+const variants=[];
+
+/* V0: wireframe icosahedron + accent vertices + inner counter-rotating */
+{
+  const g=new THREE.Group();
+  const outerGeo=new THREE.IcosahedronGeometry(1.6,1);
+  g.add(new THREE.LineSegments(new THREE.EdgesGeometry(outerGeo),new THREE.LineBasicMaterial({color:INK,transparent:true,opacity:.9})));
+  const pts=new THREE.Points(outerGeo,new THREE.PointsMaterial({color:ACC,size:.09}));g.add(pts);
+  const inner=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.OctahedronGeometry(.75,0)),new THREE.LineBasicMaterial({color:ACC}));
+  g.add(inner);
+  const ring=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(Array.from({length:128},(_,i)=>{const a=i/128*Math.PI*2;return new THREE.Vector3(Math.cos(a)*2.4,0,Math.sin(a)*2.4)})),new THREE.LineBasicMaterial({color:INK,transparent:true,opacity:.25}));
+  ring.rotation.x=.4;g.add(ring);
+  g.userData.tick=(t,p)=>{inner.rotation.x=-t*.6;inner.rotation.y=-t*.8;ring.rotation.z=t*.1;const s=1+p*.25;g.children[0].scale.setScalar(s);pts.scale.setScalar(s)};
+  variants.push(g);
+}
+
+/* V1: particles morphing sphere -> phone -> browser */
+{
+  const N=2400;
+  const sphere=new Float32Array(N*3),phone=new Float32Array(N*3),web=new Float32Array(N*3);
+  for(let i=0;i<N;i++){
+    const u=Math.random(),v=Math.random(),th=u*Math.PI*2,ph=Math.acos(2*v-1),r=1.7;
+    sphere.set([r*Math.sin(ph)*Math.cos(th),r*Math.sin(ph)*Math.sin(th),r*Math.cos(ph)],i*3);
+    // phone: rounded rect outline + notch + screen dots
+    const W=1.05,H=2.15,k=Math.random();
+    let x,y;
+    if(k<.55){const per=Math.random()*2*(W+H)*2;let q=per%(2*(W+H));if(q<2*W){x=-W+q;y=H}else if(q<2*W+2*H){x=W;y=H-(q-2*W)}else{x=-W;y=-H+(q-2*W-2*H)};if(per>2*(W+H)){x=-x;y=-y}}
+    else if(k<.6){x=(Math.random()-.5)*.6;y=H-.15}
+    else{x=(Math.round((Math.random()-.5)*8)/8)*W*1.6;y=(Math.round((Math.random()-.5)*14)/14)*H*1.7}
+    phone.set([x,y,(Math.random()-.5)*.05],i*3);
+    // browser: wide rect + top bar + content blocks
+    const BW=2.4,BH=1.5,k2=Math.random();
+    if(k2<.4){const q=Math.random()*2*(BW+BH)*2%(4*(BW+BH));const s=q/(4*(BW+BH));const per=s*4;if(per<1){x=-BW+per*2*BW;y=BH}else if(per<2){x=BW;y=BH-(per-1)*2*BH}else if(per<3){x=BW-(per-2)*2*BW;y=-BH}else{x=-BW;y=-BH+(per-3)*2*BH}}
+    else if(k2<.55){x=-BW+Math.random()*2*BW;y=BH-.3}
+    else if(k2<.62){const c=Math.floor(Math.random()*3);x=-BW+.2+c*.18+(Math.random()-.5)*.05;y=BH-.15+(Math.random()-.5)*.05}
+    else{const col=Math.floor(Math.random()*3);x=-BW+.3+col*1.55+Math.random()*1.25;y=BH-.6-Math.random()*1.9*(col===0?.4:1)}
+    web.set([x,y,(Math.random()-.5)*.05],i*3);
+  }
+  const geo=new THREE.BufferGeometry();const pos=new Float32Array(sphere);geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const colors=new Float32Array(N*3);for(let i=0;i<N;i++){const a=Math.random()<.12;colors.set(a?[1,.35,.21]:[.07,.07,.07],i*3)}
+  geo.setAttribute('color',new THREE.BufferAttribute(colors,3));
+  const g=new THREE.Points(geo,new THREE.PointsMaterial({size:.035,vertexColors:true}));
+  const sm=x=>x*x*(3-2*x);
+  g.userData.tick=(t,p)=>{
+    // p: 0 hero -> .35 about -> .6 works -> 1
+    let a,b,f;
+    if(p<.25){a=sphere;b=phone;f=sm(Math.min(1,Math.max(0,(p-.08)/.17)))}
+    else{a=phone;b=web;f=sm(Math.min(1,Math.max(0,(p-.42)/.18)))}
+    for(let i=0;i<N*3;i++){const wob=a===sphere?Math.sin(t*1.5+i)*.015*(1-f):0;pos[i]=a[i]+(b[i]-a[i])*f+wob}
+    geo.attributes.position.needsUpdate=true;
+  };
+  g.userData.noSpin=true;
+  variants.push(g);
+}
+
+/* V2: wireframe torus knot */
+{
+  const g=new THREE.Group();
+  const geo=new THREE.TorusKnotGeometry(1.1,.32,140,14,2,3);
+  g.add(new THREE.LineSegments(new THREE.WireframeGeometry(geo),new THREE.LineBasicMaterial({color:INK,transparent:true,opacity:.35})));
+  const curve=new THREE.TorusKnotGeometry(1.1,.005,400,3,2,3);
+  g.add(new THREE.Mesh(curve,new THREE.MeshBasicMaterial({color:ACC})));
+  g.userData.tick=(t,p)=>{g.children[0].material.opacity=.35+.3*Math.sin(t)};
+  variants.push(g);
+}
+let cur=1;
+variants.forEach((v,i)=>{v.visible=i===cur;root.add(v)});
+document.querySelectorAll('#vs button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('#vs button').forEach(x=>x.classList.toggle('on',x===b));
+  const n=+b.dataset.v; if(n===cur) return;
+  gsap.to(root.scale,{x:0,y:0,z:0,duration:.35,ease:'power2.in',onComplete:()=>{variants[cur].visible=false;cur=n;variants[cur].visible=true;gsap.to(root.scale,{x:1,y:1,z:1,duration:.8,ease:'elastic.out(1,.5)'})}});
+}));
+
+/* scroll-choreography: where the object sits per section */
+const keys=[ // progress, x, y, scale
+  [0,   1.9, .5, 1.0],
+  [.18, 2.2, 0, 1.05],   // about: right of statement
+  [.38, 0, 0, .85],      // works: center behind list
+  [.55, 2.6, .6, .6],    // skills: small, top-right
+  [.75, 2.4, 0, .6],     // experience: right of timeline
+  [.95, 2.4,-.3, .9],    // contact
+];
+function at(p){for(let i=0;i<keys.length-1;i++){const a=keys[i],b=keys[i+1];if(p<=b[0]){const f=(p-a[0])/(b[0]-a[0]);const s=f*f*(3-2*f);return a.map((v,j)=>v+(b[j]-v)*s)}}return keys[keys.length-1]}
+
+const mouse={x:0,y:0};addEventListener('mousemove',e=>{mouse.x=e.clientX/innerWidth-.5;mouse.y=e.clientY/innerHeight-.5});
+const sm={x:0,y:0,px:0,py:0,s:1};
+const clock=new THREE.Clock();
+function frame(){
+  const t=clock.getElapsedTime();
+  const max=document.documentElement.scrollHeight-innerHeight;const p=max>0?scrollY/max:0;
+  const [,tx,ty,ts]=at(p);
+  const narrow=innerWidth<800;
+  sm.px+=((narrow?0:tx)-sm.px)*.06;sm.py+=((narrow?1.3:ty)-sm.py)*.06;sm.s+=(ts-sm.s)*.06;
+  sm.x+=(mouse.x-sm.x)*.05;sm.y+=(mouse.y-sm.y)*.05;
+  root.position.set(sm.px,sm.py+Math.sin(t*.8)*.08,0);
+  const v=variants[cur];
+  v.scale.setScalar(sm.s);
+  v.rotation.y=v.userData.noSpin?sm.x*.5+Math.sin(t*.5)*.15:t*.25+p*Math.PI*2+sm.x*.8;
+  v.rotation.x=(v.userData.noSpin?0:.3)+sm.y*.6;
+  v.userData.tick(t,p);
+  // fade out over contact (dark bg)
+  const overSk=['about','skills'].some(id=>{const r=document.getElementById(id).getBoundingClientRect();return r.top<innerHeight*.5&&r.bottom>innerHeight*.5});
+  sm.o=(sm.o??1)+(((overSk?.18:narrow?.35:1)*(p>.9?Math.max(0,1-(p-.9)*12):1))-(sm.o??1))*.08;
+  renderer.domElement.style.opacity=sm.o;
+  renderer.render(scene,cam);requestAnimationFrame(frame);
+}
+frame();
+</script>
+</body>
+</html>

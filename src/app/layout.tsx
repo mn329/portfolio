@@ -1,0 +1,25 @@
+import type { Metadata } from 'next';
+import { Urbanist, Noto_Sans_JP } from 'next/font/google';
+import './globals.css';
+
+const en = Urbanist({ subsets: ['latin'], weight: ['300', '500', '700', '800'], variable: '--font-en' });
+const jp = Noto_Sans_JP({ subsets: ['latin'], weight: ['400', '500', '700'], variable: '--font-jp', preload: false });
+
+// JS が動き、かつ reduced-motion でないときだけ html.motion を付ける。CSS の「最初は隠す」はこのクラス配下だけに書く
+const bootScript = `(function(){var d=document.documentElement;if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('motion');try{if(sessionStorage.getItem('mi-loaded'))d.classList.add('seen')}catch(e){}})();`;
+
+export const metadata: Metadata = {
+  title: 'Minato Ishida — Mobile & Web Engineer',
+  description: 'HAL東京 高度情報学科 石田 湊のポートフォリオ。Flutter / Swift / React で作ったアプリを紹介しています。',
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="ja" className={`${en.variable} ${jp.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: bootScript }} />
+      </head>
+      <body>{children}</body>
+    </html>
+  );
+}
