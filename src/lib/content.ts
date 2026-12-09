@@ -1,0 +1,52 @@
+import type { Profile, TimelineItem, Work } from '@/content/types';
+import { works } from '@/content/works';
+import { timeline } from '@/content/timeline';
+import { profile } from '@/content/profile';
+
+export type ContentSource = {
+  works(): Promise<Work[]>;
+  timeline(): Promise<TimelineItem[]>;
+  profile(): Promise<Profile>;
+  updatedAt(): Promise<Date>;
+};
+
+export const localSource: ContentSource = {
+  works: async () => works,
+  timeline: async () => timeline,
+  profile: async () => profile,
+  updatedAt: async () => new Date(),
+};
+
+const source: ContentSource = localSource;
+
+const byOrder = <T extends { order: number }>(a: T, b: T) => a.order - b.order;
+
+export async function getWorks() {
+  return [...(await source.works())].sort(byOrder);
+}
+
+export async function getWork(slug: string) {
+  return (await getWorks()).find((w) => w.slug === slug);
+}
+
+export function getNextWork(list: Work[], slug: string) {
+  return list[(list.findIndex((w) => w.slug === slug) + 1) % list.length];
+}
+
+export async function getTimeline() {
+  return [...(await source.timeline())].sort(byOrder);
+}
+
+export async function getProfile() {
+  return source.profile();
+}
+
+export function formatDate(d: Date) {
+  const parts = new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(d);
+  const get = (t: string) => parts.find((x) => x.type === t)!.value;
+  return `${get('year')}.${get('month')}.${get('day')}`;
+}
+
+export async function getLastUpdated() {
+  return formatDate(await source.updatedAt());
+}
