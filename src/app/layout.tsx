@@ -14,9 +14,17 @@ const jp = Noto_Sans_JP({ subsets: ['latin'], weight: ['400', '500', '700'], var
 // JS が動き、かつ reduced-motion でないときだけ html.motion を付ける。CSS の「最初は隠す」はこのクラス配下だけに書く
 const bootScript = `(function(){var d=document.documentElement;if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('motion');try{if(sessionStorage.getItem('mi-loaded'))d.classList.add('seen')}catch(e){}})();`;
 
+// Vercel では本番 URL が自動で入る。独自ドメインにしたら NEXT_PUBLIC_SITE_URL で上書きする
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'http://localhost:3100');
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: 'Minato Ishida — Mobile & Web Engineer',
   description: 'HAL東京 高度情報学科 石田 湊のポートフォリオ。Flutter / Swift / React で作ったアプリを紹介しています。',
+  openGraph: { type: 'website', locale: 'ja_JP', siteName: 'Minato Ishida Portfolio' },
+  twitter: { card: 'summary_large_image' },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
