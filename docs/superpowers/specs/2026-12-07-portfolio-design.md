@@ -196,7 +196,7 @@ e2e/          smoke.spec.ts
 | recolle / beercheers の App Store・GitHub URL | リンク欄に出さない（URL が入れば表示） |
 | 空欄の使用例（HTML / CSS / JS / Flask / MySQL / Codemagic / Azure / GitHub Actions / Figma / Claude Code） | 空欄のまま |
 | コミット数・行数などの数字 | `qa-notes.md`（2026-10 時点）の値で掲載 |
-| Contact のリンク | GitHub（mn329）とメール。メールアドレスは公開してよいか確認が必要 |
+| Contact のリンク | GitHub（mn329）とメール（nnkm8329@gmail.com、公開承認済み） |
 | 独自ドメイン | 使わない（`*.vercel.app`） |
 | Works を About より前に出すか | 試作どおり About → Works。見本市として Works 先行も検討 |
 | フラー・見積支援 Web の詳細ページ | 作らない |
