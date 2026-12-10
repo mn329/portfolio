@@ -25,15 +25,17 @@ function CopyMail({ email }: { email: string }) {
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setState('idle'), 2000);
   };
-  const sub = state === 'copied' ? 'コピーしました ✓' : state === 'failed' ? 'コピーできませんでした' : email;
+  // 3 つの表示を同じ場所に重ね、見せるのは 1 つだけ。幅は一番長いものに合わせて変わらない
+  const variants = [['idle', email], ['copied', 'コピーしました ✓'], ['failed', 'コピーできませんでした']] as const;
   return (
     <button type="button" onClick={copy} title="クリックでアドレスをコピー">
       <span className={styles.icon}><MailIcon /></span>
       <span>
         <span className={styles.name}>メール</span>
-        <span className={styles.sub} aria-live="polite">{sub}</span>
-        {/* コピーできなかったときも、アドレスは読める・選べるようにしておく */}
-        {state === 'failed' && <span className={styles.sub}>{email}</span>}
+        <span className={`${styles.sub} ${styles.swap}`}>
+          {variants.map(([k, text]) => <span key={k} aria-hidden={k !== state} className={k === state ? '' : styles.off}>{text}</span>)}
+        </span>
+        <span className="srOnly" aria-live="polite">{state === 'copied' ? 'コピーしました' : state === 'failed' ? 'コピーできませんでした' : ''}</span>
       </span>
     </button>
   );

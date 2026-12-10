@@ -12,6 +12,9 @@
 .links a:hover .icon,.links button:hover .icon{background:var(--accent);color:#fff}
 .name{display:block;font-size:15px;font-weight:700}
 .sub{display:block;font-size:12px;color:#bdb8af;margin-top:2px}
+.swap{display:grid}
+.swap>span{grid-area:1/1}
+.swap>.off{visibility:hidden}
 
 /* フォームは黒い背景になじむ、うっすら明るいカード */
 .card{background:rgba(243,241,237,.04);border:1px solid rgba(243,241,237,.14);border-radius:24px;padding:36px}

@@ -92,11 +92,17 @@ test.describe('メールのコピー', () => {
   test('メールボタンを押すとアドレスがコピーされ、「コピーしました」と出る', async ({ page }) => {
     await page.goto('/');
     const mail = page.locator('#contact').getByRole('button', { name: /メール/ });
+    await mail.scrollIntoViewIfNeeded();
+    const before = (await mail.boundingBox())!;
     // ページの準備（React の初期化）が終わる前の押下は効かないので、効くまで押し直す
     await expect(async () => {
       await mail.click();
       await expect(mail).toContainText('コピーしました', { timeout: 1000 });
     }).toPass({ timeout: 10_000 });
+    // 表示が変わってもボタンの大きさは変わらない
+    const after = (await mail.boundingBox())!;
+    expect(after.width).toBeCloseTo(before.width, 0);
+    expect(after.height).toBeCloseTo(before.height, 0);
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('nnkm8329@gmail.com');
     // 少しするとアドレスの表示に戻る
     await expect(mail).toContainText('nnkm8329@gmail.com', { timeout: 4000 });
