@@ -23,3 +23,18 @@ test('3D は本文のクリックを邪魔しない', async ({ page }) => {
   await page.locator('[data-work-link][href="/works/recolle"]').click();
   await expect(page).toHaveURL(/\/works\/recolle$/);
 });
+
+test('作品詳細では背景の 3D が作品の形になる', async ({ page }) => {
+  for (const slug of ['nostargia', 'forest', 'recolle', 'beercheers']) {
+    await page.goto(`/works/${slug}`);
+    await expect(page.getByTestId('scene')).toHaveAttribute('data-shape', slug, { timeout: 10_000 });
+  }
+  await page.goto('/');
+  await expect(page.getByTestId('scene')).toHaveAttribute('data-shape', 'morph', { timeout: 10_000 });
+});
+
+test('視差効果を減らす設定でも、作品詳細の形になる', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/works/beercheers');
+  await expect(page.getByTestId('scene')).toHaveAttribute('data-shape', 'beercheers', { timeout: 10_000 });
+});
