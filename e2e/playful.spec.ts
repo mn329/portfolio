@@ -4,13 +4,13 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => sessionStorage.setItem('mi-loaded', '1'));
 });
 
-test('作品の行ではカーソルに VIEW、MAIL ボタンでは SAY HI が出る', async ({ page }) => {
+test('作品の行ではカーソルに VIEW、送信ボタンでは SAY HI が出る', async ({ page }) => {
   await page.goto('/');
   await page.mouse.move(10, 10);
   await page.locator('[data-work-link][href="/works/recolle"]').hover();
   await expect(page.getByTestId('cursor-ring')).toHaveText('VIEW');
   await page.locator('#contact').scrollIntoViewIfNeeded();
-  await page.locator('#contact').getByText('MAIL ME').hover();
+  await page.locator('#contact').getByRole('button', { name: '送信する' }).hover();
   await expect(page.getByTestId('cursor-ring')).toHaveText('SAY HI');
 });
 

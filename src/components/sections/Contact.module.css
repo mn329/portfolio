@@ -1,8 +1,9 @@
 .contact{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;justify-content:center;background:var(--ink);color:var(--bg);padding:12vh var(--pad)}
 .big{font-size:13vw;font-weight:800;letter-spacing:-.05em;line-height:.9}
-.lead{margin-top:4vh;font-size:15px;color:#bdb8af}
-.row{display:flex;flex-wrap:wrap;gap:32px;justify-content:space-between;align-items:center;margin-top:8vh}
-.links{display:flex;flex-wrap:wrap;gap:14px;list-style:none}
+/* 左: 一言 + 連絡先、右: フォーム。狭い画面では縦に並ぶ */
+.body{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,600px);gap:40px 80px;align-items:start;margin-top:6vh}
+.lead{font-size:15px;color:#bdb8af}
+.links{display:flex;flex-direction:column;align-items:flex-start;gap:12px;list-style:none;margin-top:20px}
 .links a{display:flex;align-items:center;gap:14px;padding:12px 22px 12px 12px;border:1px solid rgba(243,241,237,.22);border-radius:99px;transition:border-color .3s,background .3s}
 .links a:hover{border-color:var(--accent);background:rgba(255,90,54,.08)}
 .icon{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--bg);color:var(--ink);transition:background .3s,color .3s}
@@ -10,5 +11,17 @@
 .links a:hover .icon{background:var(--accent);color:#fff}
 .name{display:block;font-size:16px;font-weight:700}
 .sub{display:block;font-size:12px;color:#bdb8af;margin-top:2px}
-.mag{display:inline-flex;align-items:center;justify-content:center;width:180px;height:180px;border-radius:50%;background:var(--accent);color:#fff;font-size:14px;letter-spacing:.2em}
-@media(max-width:800px){.mag{width:140px;height:140px}}
+
+.form{display:grid;gap:16px}
+.field{display:grid;gap:8px;font-size:13px;color:#bdb8af}
+.field input,.field textarea{font:inherit;font-size:16px;color:var(--bg);background:rgba(243,241,237,.06);border:1px solid rgba(243,241,237,.22);border-radius:12px;padding:12px 14px;resize:vertical;transition:border-color .3s}
+.field input:focus,.field textarea:focus{outline:none;border-color:var(--accent)}
+.bot{position:absolute;left:-9999px}
+.send{justify-self:start;font:inherit;font-size:15px;font-weight:700;letter-spacing:.08em;color:#fff;background:var(--accent);border:0;border-radius:99px;padding:16px 40px;cursor:pointer;transition:transform .3s,opacity .3s}
+.send:hover{transform:translateY(-2px)}
+.send:disabled{opacity:.6;cursor:wait}
+.err{font-size:14px;line-height:1.8;color:#ffb3a1}
+.err a{text-decoration:underline}
+.done{font-size:16px;line-height:1.9;padding:28px;border:1px solid rgba(243,241,237,.22);border-radius:16px}
+
+@media(max-width:800px){.body{grid-template-columns:1fr}}
