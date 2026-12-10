@@ -92,8 +92,11 @@ test.describe('メールのコピー', () => {
   test('メールボタンを押すとアドレスがコピーされ、「コピーしました」と出る', async ({ page }) => {
     await page.goto('/');
     const mail = page.locator('#contact').getByRole('button', { name: /メール/ });
-    await mail.click();
-    await expect(mail).toContainText('コピーしました');
+    // ページの準備（React の初期化）が終わる前の押下は効かないので、効くまで押し直す
+    await expect(async () => {
+      await mail.click();
+      await expect(mail).toContainText('コピーしました', { timeout: 1000 });
+    }).toPass({ timeout: 10_000 });
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('nnkm8329@gmail.com');
     // 少しするとアドレスの表示に戻る
     await expect(mail).toContainText('nnkm8329@gmail.com', { timeout: 4000 });
