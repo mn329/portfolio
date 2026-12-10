@@ -1,0 +1,92 @@
+import { test, expect, type Page } from '@playwright/test';
+
+// WebGL の描画回数を数える（本番コードに計測用のコードを入れないため、ここで差し込む）
+async function countDraws(page: Page) {
+  await page.addInitScript(() => {
+    const w = window as Window & { __draws?: number };
+    w.__draws = 0;
+    for (const C of [WebGLRenderingContext, WebGL2RenderingContext]) {
+      const orig = C.prototype.drawArrays;
+      C.prototype.drawArrays = function (...a: Parameters<typeof orig>) { w.__draws!++; return orig.apply(this, a); };
+    }
+  });
+}
+const drawsIn = (page: Page, ms: number) => page.evaluate(async (ms) => {
+  const w = window as Window & { __draws?: number };
+  const a = w.__draws!;
+  await new Promise((r) => setTimeout(r, ms));
+  return w.__draws! - a;
+}, ms);
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.setItem('mi-loaded', '1'));
+});
+
+test.describe('Retina', () => {
+  test.use({ deviceScaleFactor: 2 });
+  test('3D は 1.5 倍までの解像度で、ふちの補正なしで描く', async ({ page }) => {
+    await page.goto('/');
+    const canvas = page.getByTestId('scene').locator('canvas');
+    await expect(canvas).toBeAttached({ timeout: 10_000 });
+    const r = await canvas.evaluate((c: HTMLCanvasElement) => ({
+      ratio: c.width / c.getBoundingClientRect().width,
+      aa: (c.getContext('webgl2') ?? c.getContext('webgl'))?.getContextAttributes()?.antialias,
+    }));
+    expect(r.ratio).toBeLessThanOrEqual(1.5);
+    expect(r.aa).toBe(false);
+  });
+});
+
+test('3D はページの読み込みが終わってから用意する', async ({ page }) => {
+  // 画像が遅い回線を再現する
+  await page.route('**/images/**', async (r) => { await new Promise((res) => setTimeout(res, 1500)); await r.continue(); });
+  await page.addInitScript(() => {
+    new MutationObserver((_, o) => {
+      if (document.querySelector('[data-testid="scene"] canvas')) {
+        (window as Window & { __canvasAt?: number }).__canvasAt = performance.now();
+        o.disconnect();
+      }
+    }).observe(document, { childList: true, subtree: true });
+  });
+  await page.goto('/');
+  await page.waitForLoadState('load');
+  await expect(page.getByTestId('scene').locator('canvas')).toBeAttached({ timeout: 10_000 });
+  const t = await page.evaluate(() => ({
+    canvas: (window as Window & { __canvasAt?: number }).__canvasAt!,
+    load: (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming).loadEventEnd,
+  }));
+  expect(t.load).toBeGreaterThan(0);
+  expect(t.canvas).toBeGreaterThan(t.load);
+});
+
+test('3D が消えているページ末尾では描画を止める', async ({ page }) => {
+  await countDraws(page);
+  await page.goto('/');
+  await expect(page.getByTestId('scene').locator('canvas')).toBeAttached({ timeout: 10_000 });
+  await page.waitForTimeout(1000);
+  expect(await drawsIn(page, 1000)).toBeGreaterThan(3);
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  // 操作がなくなってから止まるまで待つ（3 秒 + 消えるまで）
+  await page.waitForTimeout(5500);
+  expect(await drawsIn(page, 1000)).toBeLessThanOrEqual(1);
+  // 上に戻ればまた描く
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(1500);
+  expect(await drawsIn(page, 1000)).toBeGreaterThan(3);
+});
+
+test('操作がないときは描画の回数を半分にする', async ({ page }) => {
+  await countDraws(page);
+  await page.goto('/');
+  await expect(page.getByTestId('scene').locator('canvas')).toBeAttached({ timeout: 10_000 });
+  await page.waitForTimeout(3500);
+  // 同じ 1 秒のあいだの、画面の更新回数と 3D の描画回数を比べる
+  const r = await page.evaluate(async () => {
+    const w = window as Window & { __draws?: number };
+    const d0 = w.__draws!; let frames = 0; const t0 = performance.now();
+    await new Promise<void>((res) => { const f = () => { frames++; if (performance.now() - t0 < 1000) requestAnimationFrame(f); else res(); }; requestAnimationFrame(f); });
+    return { frames, draws: w.__draws! - d0 };
+  });
+  expect(r.draws).toBeGreaterThan(2);
+  expect(r.draws).toBeLessThan(r.frames * 0.7);
+});

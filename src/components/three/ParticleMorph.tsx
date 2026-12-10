@@ -1,16 +1,16 @@
 'use client';
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, type RefObject } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type * as THREE from 'three';
 import { createShapes, createWorkShape, morphState, mulberry32 } from './shapes';
 import { at, scrollProgress, targetOpacity, type Key } from '@/lib/scrollProgress';
 
-type Props = { detail: boolean; slug: string | null; lost: boolean; animate: boolean };
+type Props = { detail: boolean; slug: string | null; lost: boolean; animate: boolean; visibleRef: RefObject<boolean> };
 
 const DETAIL_KEY: Key = [0, 2.6, 1.2, 0.6];
 const LOST_KEY: Key = [0, 0, 0, 1];
 
-export function ParticleMorph({ detail, slug, lost, animate }: Props) {
+export function ParticleMorph({ detail, slug, lost, animate, visibleRef }: Props) {
   const shapes = useMemo(() => createShapes(undefined, mulberry32(329)), []);
   // 作品詳細では作品にちなんだ形。形のない作品は球
   const workShape = useMemo(() => (slug && createWorkShape(slug, undefined, mulberry32(329))) || shapes.sphere, [slug, shapes]);
@@ -65,6 +65,8 @@ export function ParticleMorph({ detail, slug, lost, animate }: Props) {
     s.o += (target - s.o) * (animate && s.ready ? 0.08 : 1);
     s.ready = true;
     gl.domElement.style.opacity = String(s.o);
+    // ほぼ透明なら描画を止めてよい（FrameDriver が見る）
+    visibleRef.current = s.o > 0.03 || target > 0.005;
   });
 
   return (
