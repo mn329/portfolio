@@ -2,7 +2,8 @@
 .photo{margin:0;position:relative}
 .photo::before{content:"";position:absolute;inset:18px -18px -18px 18px;border:1px solid var(--accent);border-radius:28px}
 .mask{position:relative;border-radius:28px;overflow:hidden;aspect-ratio:1}
-.mask img{width:100%;height:120%;object-fit:cover;display:block}
+.mask img{width:100%;height:120%;object-fit:cover;object-position:90% 50%;display:block}
+/* 写真の人物が右寄りなので、見える範囲を右に寄せる */
 :global(html.motion) .mask{clip-path:inset(100% 0 0 0 round 28px)}
 :global(html.motion) .mask img{transform:scale(1.25)}
 .name{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 20px}
