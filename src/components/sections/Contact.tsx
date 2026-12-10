@@ -34,7 +34,7 @@ export function Contact({ profile }: { profile: Profile }) {
           <a href={profile.github} target="_blank" rel="noopener">GITHUB ↗</a>
           <a href={`mailto:${profile.email}`}>{profile.email}</a>
         </div>
-        <a ref={mag} className={styles.mag} href={`mailto:${profile.email}`} onMouseMove={move} onMouseLeave={leave} data-cursor="big">MAIL ME</a>
+        <a ref={mag} className={styles.mag} href={`mailto:${profile.email}`} onMouseMove={move} onMouseLeave={leave} data-cursor="big" data-cursor-label="SAY HI">MAIL ME</a>
       </div>
     </section>
   );

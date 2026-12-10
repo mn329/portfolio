@@ -12,11 +12,12 @@ export function mulberry32(seed: number) {
   };
 }
 
-/** 球・スマホ・ブラウザの点群と、点ごとの色（12% がアクセント） */
+/** 球・スマホ・ブラウザ・散らばりの点群と、点ごとの色（12% がアクセント） */
 export function createShapes(n = COUNT, rand: () => number = Math.random) {
   const sphere = new Float32Array(n * 3);
   const phone = new Float32Array(n * 3);
   const web = new Float32Array(n * 3);
+  const scatter = new Float32Array(n * 3);
   const colors = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) {
     const th = rand() * Math.PI * 2, ph = Math.acos(2 * rand() - 1), r = 1.7;
@@ -47,9 +48,12 @@ export function createShapes(n = COUNT, rand: () => number = Math.random) {
     else { const col = Math.floor(rand() * 3); x = -BW + 0.3 + col * 1.55 + rand() * 1.25; y = BH - 0.6 - rand() * 1.9 * (col === 0 ? 0.4 : 1); }
     web.set([x, y, (rand() - 0.5) * 0.05], i * 3);
 
+    // 404 の「迷子」: 画面いっぱいに散らばる
+    scatter.set([(rand() - 0.5) * 10, (rand() - 0.5) * 6, (rand() - 0.5) * 4], i * 3);
+
     colors.set(rand() < 0.12 ? [1, 0.35, 0.21] : [0.07, 0.07, 0.07], i * 3);
   }
-  return { sphere, phone, web, colors };
+  return { sphere, phone, web, scatter, colors };
 }
 
 const smooth = (x: number) => x * x * (3 - 2 * x);

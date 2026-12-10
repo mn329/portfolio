@@ -41,7 +41,7 @@ test('リンクのない作品では LINKS セクションを出さない', asyn
 test('存在しない slug は 404', async ({ page }) => {
   const res = await page.goto('/works/unknown');
   expect(res?.status()).toBe(404);
-  await expect(page.getByText('ページが見つかりません')).toBeVisible();
+  await expect(page.getByRole('heading', { name: '迷子になりました。' })).toBeVisible();
 });
 
 test('キーボードだけで作品を開ける', async ({ page }) => {

@@ -9,6 +9,7 @@ export function Cursor() {
   const on = useClientValue(() => prefersMotion() && matchMedia('(pointer:fine)').matches, false);
   const dot = useRef<HTMLDivElement>(null);
   const ring = useRef<HTMLDivElement>(null);
+  const labelEl = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     if (!on || !dot.current || !ring.current) return;
@@ -25,10 +26,13 @@ export function Cursor() {
       }
       dx(e.clientX); dy(e.clientY); rx(e.clientX); ry(e.clientY);
     };
-    // data-cursor="big" の要素の上ではリングを大きくする（イベント委譲）
+    // data-cursor="big" の要素の上ではリングを大きくし、data-cursor-label があれば中に文字を出す（イベント委譲）
     const over = (e: PointerEvent) => {
-      const big = !!(e.target as Element | null)?.closest?.('[data-cursor="big"]');
+      const el = e.target as Element | null;
+      const big = !!el?.closest?.('[data-cursor="big"]');
+      const label = el?.closest?.('[data-cursor-label]')?.getAttribute('data-cursor-label') ?? '';
       ring.current?.classList.toggle(styles.big, big);
+      if (labelEl.current) labelEl.current.textContent = label;
     };
     window.addEventListener('pointermove', move);
     document.addEventListener('pointerover', over);
@@ -41,7 +45,9 @@ export function Cursor() {
   if (!on) return null;
   return (
     <>
-      <div ref={ring} className={`${styles.cur} ${styles.ring}`} aria-hidden data-testid="cursor-ring" />
+      <div ref={ring} className={`${styles.cur} ${styles.ring}`} aria-hidden data-testid="cursor-ring">
+        <span ref={labelEl} className={styles.label} />
+      </div>
       <div ref={dot} className={`${styles.cur} ${styles.dot}`} aria-hidden />
     </>
   );

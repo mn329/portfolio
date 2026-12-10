@@ -1,0 +1,40 @@
+/* 黒帯の中、VIEW → の左。マウス操作 + motion のときだけ */
+.gag{display:none;position:absolute;top:0;bottom:0;right:calc(var(--pad) + 110px);width:180px;pointer-events:none;z-index:-1;opacity:0;transition:opacity .3s .15s}
+@media(hover:hover) and (min-width:801px){
+  :global(html.motion) .gag{display:block}
+  :global([data-work-link]:hover) .gag{opacity:1}
+}
+
+/* Nostargia: 星 */
+.star{position:absolute;font-style:normal;font-size:14px;color:#fff;opacity:0;left:calc(var(--i) * 28px + 6px);top:30%}
+.star:nth-child(2){top:62%}.star:nth-child(3){top:18%}.star:nth-child(4){top:55%}.star:nth-child(5){top:26%}.star:nth-child(6){top:70%}
+.star:nth-child(3n){color:var(--accent);font-size:10px}
+:global([data-work-link]:hover) .star{animation:twinkle 1.8s calc(var(--i) * .22s) infinite}
+@keyframes twinkle{0%,100%{opacity:0;transform:scale(.4) rotate(0)}40%{opacity:1;transform:scale(1) rotate(25deg)}70%{opacity:.6;transform:scale(.8) rotate(45deg)}}
+
+/* Forest: ボール */
+.ball{position:absolute;left:0;bottom:18px;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 50% 50%,#111 0 4px,transparent 5px),radial-gradient(circle at 18% 30%,#111 0 3px,transparent 4px),radial-gradient(circle at 82% 30%,#111 0 3px,transparent 4px),radial-gradient(circle at 30% 85%,#111 0 3px,transparent 4px),radial-gradient(circle at 72% 85%,#111 0 3px,transparent 4px),#f4f2ee;opacity:0}
+:global([data-work-link]:hover) .ball{animation:bounce 1.4s cubic-bezier(.3,.6,.4,1) forwards}
+@keyframes bounce{
+  0%{opacity:1;transform:translate(0,90px) rotate(0)}
+  25%{transform:translate(45px,-44px) rotate(160deg)}
+  45%{transform:translate(85px,0) rotate(290deg)}
+  60%{transform:translate(110px,-16px) rotate(380deg)}
+  75%{transform:translate(130px,0) rotate(450deg)}
+  100%{opacity:1;transform:translate(150px,0) rotate(520deg)}
+}
+
+/* recolle: チケット */
+.ticket{position:absolute;left:20px;top:50%;display:flex;transform:translateY(-50%) rotate(-6deg)}
+.ticket i{font-style:normal;font:700 10px/1 var(--font-en);letter-spacing:.2em;color:var(--ink);background:var(--bg);height:44px;display:grid;place-items:center}
+.body{width:96px;border-radius:6px 0 0 6px}
+.stub{width:44px;border-radius:0 6px 6px 0;border-left:2px dashed #b9b3a9;transform-origin:0 100%;color:var(--accent)!important}
+:global([data-work-link]:hover) .stub{animation:tear .9s .35s cubic-bezier(.5,0,.6,1) forwards}
+@keyframes tear{0%{transform:none}30%{transform:rotate(-4deg)}100%{transform:translate(10px,26px) rotate(24deg)}}
+
+/* beercheers: 泡 */
+.bubble{position:absolute;bottom:-12px;left:calc(var(--i) * 21px + 4px);width:8px;aspect-ratio:1;border-radius:50%;border:1.5px solid rgba(255,255,255,.85);background:rgba(255,196,64,.18)}
+:global([data-work-link]:hover) .bubble{animation:rise 1.6s calc(var(--i) * .17s) ease-in infinite}
+
+.bubble:nth-child(3n){width:12px}.bubble:nth-child(3n+1){width:6px}
+@keyframes rise{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1}100%{transform:translate(calc((var(--i) - 4) * 2px),-130px) scale(1.1);opacity:0}}

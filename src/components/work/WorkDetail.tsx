@@ -81,7 +81,7 @@ export function WorkDetail({ work, index, next }: { work: Work; index: number; n
           {s.body}
         </section>
       ))}
-      <a href={`/works/${next.slug}`} className={styles.next} data-transition data-cursor="big">
+      <a href={`/works/${next.slug}`} className={styles.next} data-transition data-cursor="big" data-cursor-label="NEXT">
         <span className={styles.nk}>NEXT PROJECT</span>
         <span className={styles.nt}>{next.title}</span>
       </a>

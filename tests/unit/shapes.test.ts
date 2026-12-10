@@ -34,3 +34,17 @@ describe('morphState', () => {
   it('phone holds until .42', () => expect(morphState(0.3)).toEqual({ from: 'phone', to: 'web', f: 0 }));
   it('is browser after .6', () => expect(morphState(0.7)).toEqual({ from: 'phone', to: 'web', f: 1 }));
 });
+
+describe('scatter', () => {
+  const s = createShapes(500, mulberry32(3));
+  it('has n*3 entries', () => expect(s.scatter.length).toBe(1500));
+  it('spreads across a wide box', () => {
+    const xs = pts(s.scatter).map((p) => p[0]);
+    for (const [x, y, z] of pts(s.scatter)) {
+      expect(Math.abs(x)).toBeLessThanOrEqual(5);
+      expect(Math.abs(y)).toBeLessThanOrEqual(3);
+      expect(Math.abs(z)).toBeLessThanOrEqual(2);
+    }
+    expect(Math.max(...xs) - Math.min(...xs)).toBeGreaterThan(8);
+  });
+});

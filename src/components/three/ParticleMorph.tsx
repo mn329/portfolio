@@ -5,23 +5,24 @@ import type * as THREE from 'three';
 import { createShapes, morphState, mulberry32 } from './shapes';
 import { at, scrollProgress, targetOpacity, type Key } from '@/lib/scrollProgress';
 
-type Props = { detail: boolean; animate: boolean };
+type Props = { detail: boolean; lost: boolean; animate: boolean };
 
 const DETAIL_KEY: Key = [0, 2.6, 1.2, 0.45];
+const LOST_KEY: Key = [0, 0, 0, 1];
 
-export function ParticleMorph({ detail, animate }: Props) {
+export function ParticleMorph({ detail, lost, animate }: Props) {
   const shapes = useMemo(() => createShapes(undefined, mulberry32(329)), []);
   const positions = useMemo(() => new Float32Array(shapes.sphere), [shapes]);
   const group = useRef<THREE.Group>(null);
   const geo = useRef<THREE.BufferGeometry>(null);
-  const sm = useRef({ x: 0, y: 0, px: 1.9, py: 0.5, s: 1, o: 1, ready: false });
+  const sm = useRef({ x: 0, y: 0, px: 1.9, py: 0.5, s: 1, o: 1, lost: 0, ready: false });
 
   useFrame(({ clock, pointer, size, gl }) => {
     if (!group.current || !geo.current) return;
     const t = clock.getElapsedTime();
-    const narrow = size.width < 800;
-    const p = detail ? 0 : scrollProgress();
-    const [, tx, ty, ts] = detail ? DETAIL_KEY : at(p);
+    const narrow = size.width < 800 && !lost;
+    const p = detail || lost ? 0 : scrollProgress();
+    const [, tx, ty, ts] = lost ? LOST_KEY : detail ? DETAIL_KEY : at(p);
     const s = sm.current;
     // 最初のフレームは目標位置に置く（直接開いたページで 3D が飛んでこないように）
     const k = animate && s.ready ? 0.06 : 1;
@@ -36,14 +37,18 @@ export function ParticleMorph({ detail, animate }: Props) {
     group.current.rotation.y = animate ? s.x * 0.5 + Math.sin(t * 0.5) * 0.15 : 0;
     group.current.rotation.x = animate ? s.y * 0.6 : 0;
 
-    if (animate && !detail) {
+    // 404 では散らばり、戻るとゆっくり元の形に集まる
+    s.lost += ((lost ? 1 : 0) - s.lost) * (animate && s.ready ? 0.03 : 1);
+    if (animate && (!detail || s.lost > 0.001)) {
       const m = morphState(p);
-      const a = shapes[m.from], b = shapes[m.to];
+      const a = shapes[m.from], b = shapes[m.to], c = shapes.scatter;
       const attr = geo.current.attributes.position;
       const arr = attr.array as Float32Array;
       for (let i = 0; i < arr.length; i++) {
         const wob = m.from === 'sphere' ? Math.sin(t * 1.5 + i) * 0.015 * (1 - m.f) : 0;
-        arr[i] = a[i] + (b[i] - a[i]) * m.f + wob;
+        const base = a[i] + (b[i] - a[i]) * m.f + wob;
+        const drift = c[i] + Math.sin(t * 0.3 + i) * 0.15;
+        arr[i] = base + (drift - base) * s.lost;
       }
       attr.needsUpdate = true;
     }
@@ -53,7 +58,8 @@ export function ParticleMorph({ detail, animate }: Props) {
       const r = document.getElementById(id)?.getBoundingClientRect();
       return !!r && r.top < window.innerHeight * 0.5 && r.bottom > window.innerHeight * 0.5;
     });
-    s.o += (targetOpacity({ overText, narrow, p, detail }) - s.o) * (animate && s.ready ? 0.08 : 1);
+    const target = lost ? 0.6 : targetOpacity({ overText, narrow, p, detail });
+    s.o += (target - s.o) * (animate && s.ready ? 0.08 : 1);
     s.ready = true;
     gl.domElement.style.opacity = String(s.o);
   });
