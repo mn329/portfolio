@@ -44,8 +44,7 @@ export function Header() {
     if (pathname !== '/') return; // 別ページからは通常遷移（/#id）
     e.preventDefault();
     setOpen(false);
-    scrollToId(lenis, `#${id}`);
-    history.replaceState(null, '', id === 'top' ? '/' : `/#${id}`);
+    scrollToId(lenis, `#${id}`); // URL は「/」のまま（#works などを付けない）
   };
 
   const cls = [styles.nav, scrolled && styles.scrolled, (dark || open) && styles.dark].filter(Boolean).join(' ');

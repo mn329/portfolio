@@ -23,7 +23,6 @@ export function scrollToId(lenis: Lenis | null, id: string) {
 }
 
 export function SmoothScroll({ children }: { children: React.ReactNode }) {
-  const lenis = useLenis();
   const pathname = usePathname();
 
   useEffect(() => {
@@ -41,14 +40,18 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  // ページ遷移したら、ハッシュがあればその位置、なければ先頭へ即座に移動する
+  // ページ遷移したら、ハッシュがあればその位置、なければ先頭へ即座に移動する。
+  // 移動したらハッシュは URL から消す（CLOSE で /#works に戻っても、URL は / のまま見せる）。
+  // ページごとに 1 回だけ動かす（Lenis の用意で再実行すると、ハッシュが消えた後で先頭に戻ってしまう）。
+  // Lenis は上の effect で先に用意されるので、ここでは共有中のインスタンス（current）を使う
   useEffect(() => {
     const hash = window.location.hash;
     const target = hash ? document.querySelector<HTMLElement>(hash) : null;
-    if (lenis) lenis.scrollTo(target ?? 0, { immediate: true, force: true });
+    if (current) current.scrollTo(target ?? 0, { immediate: true, force: true });
     else if (target) target.scrollIntoView();
+    if (hash) history.replaceState(history.state, '', window.location.pathname + window.location.search);
     requestAnimationFrame(() => ScrollTrigger.refresh());
-  }, [pathname, lenis]);
+  }, [pathname]);
 
   return <>{children}</>;
 }

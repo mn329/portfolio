@@ -26,8 +26,8 @@ test('CLOSE とブラウザバックでトップの Works に戻る', async ({ p
   await page.locator('[data-work-link][href="/works/forest"]').click();
   await expect(page).toHaveURL(/\/works\/forest$/);
   await page.getByRole('link', { name: /CLOSE/ }).click();
-  await expect(page).toHaveURL(/\/#works$/);
   await expect(page.locator('#works')).toBeInViewport();
+  await expect(page).toHaveURL('/'); // URL に #works を残さない
   await page.goBack();
   await expect(page).toHaveURL(/\/works\/forest$/);
 });

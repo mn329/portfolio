@@ -10,6 +10,16 @@ test('ヘッダーのナビで Works へ移動できる', async ({ page }) => {
   await expect(nav.getByRole('link', { name: 'WORKS' })).toBeVisible();
   await nav.getByRole('link', { name: 'WORKS' }).click();
   await expect(page.locator('#works')).toBeInViewport();
+  await expect(page).toHaveURL('/'); // URL に #works を付けない
+});
+
+test('/#works を直接開くと Works に移動し、URL から #works を消す', async ({ page }) => {
+  await page.goto('/#works');
+  await expect(page.locator('#works')).toBeInViewport();
+  await expect(page).toHaveURL('/');
+  // しばらく待っても先頭に戻されない
+  await page.waitForTimeout(1500);
+  await expect(page.locator('#works')).toBeInViewport();
 });
 
 test('390px では MENU から全画面メニューを開閉できる', async ({ page }) => {
