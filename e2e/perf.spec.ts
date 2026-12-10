@@ -75,7 +75,7 @@ test('3D が消えているページ末尾では描画を止める', async ({ pa
   expect(await drawsIn(page, 1000)).toBeGreaterThan(3);
 });
 
-test('操作がないときは描画の回数を半分にする', async ({ page }) => {
+test('操作がないときも、見えている間は毎フレーム描く（間引くとカクつく）', async ({ page }) => {
   await countDraws(page);
   await page.goto('/');
   await expect(page.getByTestId('scene').locator('canvas')).toBeAttached({ timeout: 10_000 });
@@ -87,6 +87,19 @@ test('操作がないときは描画の回数を半分にする', async ({ page 
     await new Promise<void>((res) => { const f = () => { frames++; if (performance.now() - t0 < 1000) requestAnimationFrame(f); else res(); }; requestAnimationFrame(f); });
     return { frames, draws: w.__draws! - d0 };
   });
-  expect(r.draws).toBeGreaterThan(2);
-  expect(r.draws).toBeLessThan(r.frames * 0.7);
+  expect(r.draws).toBeGreaterThan(r.frames * 0.85);
+});
+
+test('スクロール中は毎フレーム描く（間引かない）', async ({ page }) => {
+  await countDraws(page);
+  await page.goto('/');
+  await expect(page.getByTestId('scene').locator('canvas')).toBeAttached({ timeout: 10_000 });
+  await page.waitForTimeout(1000);
+  const r = await page.evaluate(async () => {
+    const w = window as Window & { __draws?: number };
+    const d0 = w.__draws!; let frames = 0; const t0 = performance.now();
+    await new Promise<void>((res) => { const f = () => { frames++; window.scrollBy(0, 4); if (performance.now() - t0 < 1000) requestAnimationFrame(f); else res(); }; requestAnimationFrame(f); });
+    return { frames, draws: w.__draws! - d0 };
+  });
+  expect(r.draws).toBeGreaterThan(r.frames * 0.85);
 });

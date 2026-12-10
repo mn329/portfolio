@@ -21,30 +21,29 @@ function RedrawOnScroll({ shape }: { shape: string }) {
   return null;
 }
 
-// 描画の回数を決める: 3D が消えていれば止め、操作がなければ半分にする
-const IDLE_MS = 3000;
+// 3D が消えていて、操作もしばらくなければ描画を止める。
+// R3F の自動ループは止め（frameloop="never"）、ここから advance で 1 フレームずつ描く
+const IDLE_MS = 1500;
 function FrameDriver({ shape, visibleRef }: { shape: string; visibleRef: RefObject<boolean> }) {
-  const invalidate = useThree((s) => s.invalidate);
+  const advance = useThree((s) => s.advance);
   const lastInput = useRef(0);
   useEffect(() => { lastInput.current = performance.now(); }, [shape]);
   useEffect(() => {
-    let id = 0, n = 0;
+    let id = 0;
     const poke = () => { lastInput.current = performance.now(); };
     const events = ['scroll', 'pointermove', 'wheel', 'touchmove', 'keydown', 'resize'] as const;
     events.forEach((e) => window.addEventListener(e, poke, { passive: true }));
     const tick = (t: number) => {
       id = requestAnimationFrame(tick);
-      const idle = t - lastInput.current > IDLE_MS;
-      if (idle && !visibleRef.current) return;
-      if (idle && n++ % 2) return;
-      invalidate();
+      if (!visibleRef.current && t - lastInput.current > IDLE_MS) return;
+      advance(t);
     };
     id = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(id);
       events.forEach((e) => window.removeEventListener(e, poke));
     };
-  }, [invalidate, visibleRef]);
+  }, [advance, visibleRef]);
   return null;
 }
 
@@ -59,7 +58,7 @@ export default function SceneCanvas() {
   return (
     <div className={styles.wrap} aria-hidden data-testid="scene" data-mode={mode} data-shape={shape}>
       {/* 粒子の絵なので、解像度は 1.5 倍まで・ふちの補正なしで十分 */}
-      <Canvas camera={{ fov: 35, position: [0, 0, 9] }} dpr={[1, 1.5]} gl={{ antialias: false, alpha: true }} frameloop="demand">
+      <Canvas camera={{ fov: 35, position: [0, 0, 9] }} dpr={[1, 1.5]} gl={{ antialias: false, alpha: true }} frameloop={animate ? 'never' : 'demand'}>
         <ParticleMorph detail={detail} slug={slug} lost={mode === 'lost'} animate={animate} visibleRef={visibleRef} />
         {animate ? <FrameDriver shape={shape} visibleRef={visibleRef} /> : <RedrawOnScroll shape={shape} />}
       </Canvas>
