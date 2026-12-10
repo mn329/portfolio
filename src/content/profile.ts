@@ -14,5 +14,6 @@ export const profile: Profile = {
     { title: 'アウトプット', body: 'App Storeリリース、チーム開発のPM。学びを即実績にする。' },
   ],
   github: 'https://github.com/mn329',
+  x: 'https://x.com/minato_engineer',
   email: 'nnkm8329@gmail.com',
 };

@@ -38,7 +38,7 @@
 date（テキストフィールド・例 2026.10）, title（テキストフィールド）, body（テキストエリア）, order（数字）
 
 ## profile のフィールド
-nameJa, nameEn, role, school, areas（カンマ区切り）, origin, grade, strengths（繰り返し strength）, github, email — strengths 以外はテキストフィールド
+nameJa, nameEn, role, school, areas（カンマ区切り）, origin, grade, strengths（繰り返し strength）, github, x（任意。X の URL。空なら Contact に出ない）, email — strengths 以外はテキストフィールド
 
 ## 初期データの投入
 1. 「API キー」で、`works` `timeline` `profile` に GET/POST/PUT/PATCH 権限を持つ書き込み用キーを作る

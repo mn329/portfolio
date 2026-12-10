@@ -41,6 +41,8 @@ export type Profile = {
   grade: string;
   strengths: Strength[];
   github: string;
+  /** X（旧 Twitter）の URL。空なら Contact に出さない */
+  x?: string;
   email: string;
 };
 

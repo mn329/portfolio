@@ -2,7 +2,13 @@
 .big{font-size:13vw;font-weight:800;letter-spacing:-.05em;line-height:.9}
 .lead{margin-top:4vh;font-size:15px;color:#bdb8af}
 .row{display:flex;flex-wrap:wrap;gap:32px;justify-content:space-between;align-items:center;margin-top:8vh}
-.links{display:flex;flex-wrap:wrap;gap:32px;font-size:14px;letter-spacing:.2em}
-.links a:hover{color:var(--accent)}
+.links{display:flex;flex-wrap:wrap;gap:14px;list-style:none}
+.links a{display:flex;align-items:center;gap:14px;padding:12px 22px 12px 12px;border:1px solid rgba(243,241,237,.22);border-radius:99px;transition:border-color .3s,background .3s}
+.links a:hover{border-color:var(--accent);background:rgba(255,90,54,.08)}
+.icon{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--bg);color:var(--ink);transition:background .3s,color .3s}
+.icon svg{width:22px;height:22px}
+.links a:hover .icon{background:var(--accent);color:#fff}
+.name{display:block;font-size:16px;font-weight:700}
+.sub{display:block;font-size:12px;color:#bdb8af;margin-top:2px}
 .mag{display:inline-flex;align-items:center;justify-content:center;width:180px;height:180px;border-radius:50%;background:var(--accent);color:#fff;font-size:14px;letter-spacing:.2em}
 @media(max-width:800px){.mag{width:140px;height:140px}}

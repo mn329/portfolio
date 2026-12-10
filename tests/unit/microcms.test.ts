@@ -38,6 +38,13 @@ describe('mapProfile', () => {
     expect(p.areas).toEqual(['モバイル', 'Web']);
     expect(p.strengths).toEqual([]);
   });
+  const base = { nameJa: 'a', nameEn: 'b c', role: 'r', school: 's', areas: '', origin: 'o', grade: 'g', github: 'https://github.com/mn329', email: 'e@x', updatedAt: '2027-01-01T00:00:00Z' };
+  it('keeps an https X URL', () => expect(mapProfile({ ...base, x: 'https://x.com/mn329' }).x).toBe('https://x.com/mn329'));
+  it('drops an empty or non-https X URL', () => {
+    expect(mapProfile(base).x).toBeUndefined();
+    expect(mapProfile({ ...base, x: '' }).x).toBeUndefined();
+    expect(mapProfile({ ...base, x: 'javascript:alert(1)' }).x).toBeUndefined();
+  });
 });
 
 describe('latest', () => {

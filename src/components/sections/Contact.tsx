@@ -4,7 +4,11 @@ import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import type { Profile } from '@/content/types';
 import { prefersMotion } from '@/lib/motion';
+import { GitHubIcon, MailIcon, XIcon } from './ContactIcons';
 import styles from './Contact.module.css';
+
+// https://github.com/mn329 → @mn329
+const handle = (url: string) => `@${url.replace(/\/+$/, '').split('/').pop()}`;
 
 export function Contact({ profile }: { profile: Profile }) {
   const scope = useRef<HTMLElement>(null);
@@ -30,10 +34,28 @@ export function Contact({ profile }: { profile: Profile }) {
       <p className={styles.big}>Let&apos;s talk.</p>
       <p className={`jp ${styles.lead}`}>お問い合わせはこちらから。</p>
       <div className={styles.row}>
-        <div className={styles.links}>
-          <a href={profile.github} target="_blank" rel="noopener">GITHUB ↗</a>
-          <a href={`mailto:${profile.email}`}>{profile.email}</a>
-        </div>
+        <ul className={styles.links}>
+          <li>
+            <a href={`mailto:${profile.email}`}>
+              <span className={styles.icon}><MailIcon /></span>
+              <span><span className={styles.name}>メール</span><span className={styles.sub}>{profile.email}</span></span>
+            </a>
+          </li>
+          <li>
+            <a href={profile.github} target="_blank" rel="noopener">
+              <span className={styles.icon}><GitHubIcon /></span>
+              <span><span className={styles.name}>GitHub</span><span className={styles.sub}>{handle(profile.github)} ↗</span></span>
+            </a>
+          </li>
+          {profile.x && (
+            <li>
+              <a href={profile.x} target="_blank" rel="noopener">
+                <span className={styles.icon}><XIcon /></span>
+                <span><span className={styles.name}>X</span><span className={styles.sub}>{handle(profile.x)} ↗</span></span>
+              </a>
+            </li>
+          )}
+        </ul>
         <a ref={mag} className={styles.mag} href={`mailto:${profile.email}`} onMouseMove={move} onMouseLeave={leave} data-cursor="big" data-cursor-label="SAY HI">MAIL ME</a>
       </div>
     </section>

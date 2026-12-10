@@ -41,6 +41,22 @@ test('Skills のタイルはアイコン・技術名・MAIN だけ（プロダ�
   }
 });
 
+test('Contact の GitHub・X・メールはアイコンと名前で出る', async ({ page }) => {
+  await page.goto('/');
+  const contact = page.locator('#contact');
+  const gh = contact.getByRole('link', { name: /GitHub/ });
+  await expect(gh).toHaveAttribute('href', 'https://github.com/mn329');
+  await expect(gh.locator('svg')).toBeAttached();
+  const mail = contact.getByRole('link', { name: /メール/ });
+  await expect(mail).toHaveAttribute('href', 'mailto:nnkm8329@gmail.com');
+  await expect(mail.locator('svg')).toBeAttached();
+  await expect(gh).toContainText('@mn329');
+  const x = contact.getByRole('link', { name: /^X/ });
+  await expect(x).toHaveAttribute('href', 'https://x.com/minato_engineer');
+  await expect(x).toContainText('@minato_engineer');
+  await expect(x.locator('svg')).toBeAttached();
+});
+
 test('Contact にメールと GitHub', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#contact a[href="mailto:nnkm8329@gmail.com"]')).not.toHaveCount(0);
