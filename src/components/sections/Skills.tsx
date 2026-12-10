@@ -37,7 +37,7 @@ export function Skills({ groups }: { groups: SkillGroup[] }) {
       <div className="sHead"><span className="no">03</span><h2>SKILLS</h2></div>
       <div className={styles.lead}>
         <div className={styles.count}><span ref={count}>{total}</span><small>TECHNOLOGIES</small></div>
-        <p className="jp">プロジェクトを通じて、モバイル・Web（フロントエンド・バックエンド）を横断して開発。各技術に、実際に使ったプロダクトを添えています。</p>
+        <p className="jp">プロジェクトを通じて、モバイル・Web（フロントエンド・バックエンド）を横断して開発。MAIN はよく使っている技術です。</p>
       </div>
       {groups.map((g) => (
         <div key={g.no} className={styles.row}>
@@ -50,10 +50,7 @@ export function Skills({ groups }: { groups: SkillGroup[] }) {
                     // eslint-disable-next-line @next/next/no-img-element -- 静的書き出しで最適化しないため
                     ? <img src={`/images/tech/${s.icon}.png`} alt="" width={34} height={34} />
                     : <span className={styles.mono} style={{ '--c': s.mono?.color } as React.CSSProperties} aria-hidden>{s.mono?.glyph}</span>}
-                  <div>
-                    <div className={styles.nm}>{s.name}{s.main && <span className={styles.badgeMain}>MAIN</span>}</div>
-                    <div className={`jp ${styles.use}`}>{s.badge && <b>{s.badge}</b>} {s.use}</div>
-                  </div>
+                  <div className={styles.nm}>{s.name}{s.main && <span className={styles.badgeMain}>MAIN</span>}</div>
                 </div>
               </li>
             ))}

@@ -31,6 +31,16 @@ test('Skills に 21 技術・Experience に 9 件', async ({ page }) => {
   await expect(page.locator('#experience li')).toHaveCount(9);
 });
 
+test('Skills のタイルはアイコン・技術名・MAIN だけ（プロダクト名は出さない）', async ({ page }) => {
+  await page.goto('/');
+  const flutter = page.locator('#skills [data-skill]').filter({ hasText: 'Flutter' });
+  await expect(flutter).toHaveText('FlutterMAIN');
+  await expect(page.locator('#skills [data-skill]').filter({ hasText: 'Firebase' })).toHaveText('Firebase');
+  for (const name of ['Nostargia', 'recolle', 'beercheers', 'Forest', '業務委託', '見積支援Web']) {
+    await expect(page.locator('#skills [data-skill]').filter({ hasText: name })).toHaveCount(0);
+  }
+});
+
 test('Contact にメールと GitHub', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#contact a[href="mailto:nnkm8329@gmail.com"]')).not.toHaveCount(0);

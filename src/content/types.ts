@@ -48,8 +48,6 @@ export type SkillItem = {
   name: string;
   icon?: string;
   mono?: { glyph: string; color: string };
-  badge?: string;
-  use: string;
   main?: boolean;
 };
 
