@@ -108,7 +108,7 @@ export const works: Work[] = [
     tech: ['Swift 6', 'SwiftUI', 'Firebase', 'CoreMotion', 'WatchConnectivity'],
     challenges: [
       { title: '乾杯音の二重再生と連打', problem: '自分の書き込みが Realtime Database から戻ってきて二重に鳴り、連続書き込みも起きていた。', solution: 'エコーの照合、1.5秒の書き込みクールダウン、初回スナップショットを基準にする処理で抑制した。' },
-      { title: 'Firebase 直結でテストできない', problem: 'RoomService が Firebase に直結していて、ViewModel をテストできなかった。', solution: 'Repository 層に分離してプロトコルで DI 化。Fake を差し込み、RoomViewModel に26件のテストを追加した。' },
+      { title: 'Apple Watch での乾杯検知', problem: 'Apple Watch では腕の上げ下げなど乾杯以外の動きにも反応し、画面が消えると検知も止まってしまった。', solution: '横方向の加速度を優先する判定に調整し、Extended Runtime Session で画面オフ中も検知を続けるようにした。' },
       { title: '衝撃検知の誤検知', problem: '起動直後のノイズや連打で、乾杯を誤検知していた。', solution: '通常 2.4G の閾値に、起動直後の猶予期間と 0.42 秒のクールダウンを組み合わせた。Watch 側にも同じ仕組みを実装。' },
     ],
     links: [],
