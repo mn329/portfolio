@@ -65,9 +65,12 @@ test('3D が消えているページ末尾では描画を止める', async ({ pa
   await expect(page.getByTestId('scene').locator('canvas')).toBeAttached({ timeout: 10_000 });
   await page.waitForTimeout(1000);
   expect(await drawsIn(page, 1000)).toBeGreaterThan(3);
+  // 画像の読み込みでページが伸びることがあるので、少し待ってもう一度末尾へ
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-  // 操作がなくなってから止まるまで待つ（3 秒 + 消えるまで）
-  await page.waitForTimeout(5500);
+  await page.waitForTimeout(1000);
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  // 操作がなくなってから止まるまで待つ（1.5 秒 + 消えるまで）
+  await page.waitForTimeout(4000);
   expect(await drawsIn(page, 1000)).toBeLessThanOrEqual(1);
   // 上に戻ればまた描く
   await page.evaluate(() => window.scrollTo(0, 0));
@@ -103,3 +106,4 @@ test('スクロール中は毎フレーム描く（間引かない）', async ({
   });
   expect(r.draws).toBeGreaterThan(r.frames * 0.85);
 });
+

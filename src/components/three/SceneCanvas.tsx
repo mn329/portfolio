@@ -3,6 +3,7 @@ import { useEffect, useRef, type RefObject } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
 import { usePathname } from 'next/navigation';
 import { ParticleMorph } from './ParticleMorph';
+import { planFrame } from './frameDriver';
 import { hasWorkShape } from './shapes';
 import { prefersMotion } from '@/lib/motion';
 import { useClientValue } from '@/lib/useClientValue';
@@ -21,9 +22,7 @@ function RedrawOnScroll({ shape }: { shape: string }) {
   return null;
 }
 
-// 3D が消えていて、操作もしばらくなければ描画を止める。
 // R3F の自動ループは止め（frameloop="never"）、ここから advance で 1 フレームずつ描く
-const IDLE_MS = 1500;
 function FrameDriver({ shape, visibleRef }: { shape: string; visibleRef: RefObject<boolean> }) {
   const advance = useThree((s) => s.advance);
   const lastInput = useRef(0);
@@ -35,8 +34,8 @@ function FrameDriver({ shape, visibleRef }: { shape: string; visibleRef: RefObje
     events.forEach((e) => window.addEventListener(e, poke, { passive: true }));
     const tick = (t: number) => {
       id = requestAnimationFrame(tick);
-      if (!visibleRef.current && t - lastInput.current > IDLE_MS) return;
-      advance(t);
+      const f = planFrame(t, lastInput.current, visibleRef.current);
+      if (f.draw) advance(f.clock);
     };
     id = requestAnimationFrame(tick);
     return () => {
