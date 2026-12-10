@@ -24,11 +24,12 @@ describe('local content', () => {
     expect(getNextWork(works, 'recolle').slug).toBe('beercheers');
     expect(getNextWork(works, 'beercheers').slug).toBe('nostargia');
   });
-  it('timeline has 9 items in date order', async () => {
+  it('timeline has 10 items in date order', async () => {
     const t = await getTimeline();
-    expect(t).toHaveLength(9);
+    expect(t).toHaveLength(10);
     expect(t[0].date).toBe('2024.01');
-    expect(t[8].title).toBe('FlutterKaigi 2026 LT登壇');
+    expect(t[2].title).toBe('株式会社ドットログ 業務委託（Forest）');
+    expect(t[9].title).toBe('FlutterKaigi 2026 LT登壇');
   });
   it('profile has public contact', async () => {
     const p = await getProfile();

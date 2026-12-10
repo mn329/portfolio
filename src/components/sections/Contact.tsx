@@ -24,7 +24,6 @@ export function Contact({ profile }: { profile: Profile }) {
       <div className={styles.body}>
         <div className={styles.side}>
           <p className={styles.big}>Let&apos;s talk.</p>
-          <p className={`jp ${styles.lead}`}>お問い合わせはこちらから。</p>
           <ul className={styles.links}>
             <li>
               <a href={`mailto:${profile.email}`}>

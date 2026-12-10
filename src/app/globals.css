@@ -2,7 +2,8 @@
 @media(max-width:800px){:root{--pad:20px}}
 *{box-sizing:border-box;margin:0;padding:0}
 html.lenis{height:auto}.lenis.lenis-smooth{scroll-behavior:auto}
-body{background:var(--bg);color:var(--ink);font-family:var(--font-en),var(--font-jp),sans-serif;overflow-x:hidden}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-en),var(--font-jp),sans-serif;overflow-x:hidden;word-break:auto-phrase}
+/* ↑ 日本語を文節の区切りで改行する（「要件定／義」のような途中での改行を防ぐ。対応していないブラウザは今までどおり） */
 @media(pointer:fine){html.motion body{cursor:none}html.motion a,html.motion button{cursor:none}}
 a{color:inherit;text-decoration:none}
 button{font:inherit}

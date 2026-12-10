@@ -46,15 +46,17 @@ test('未入力では送らない', async ({ page }) => {
   expect(sent).toBe(false);
 });
 
-test('MAIL ME の丸ボタンはなく、一言と連絡先ボタンの間が空きすぎない', async ({ page }) => {
+test('MAIL ME の丸ボタンはなく、フォームの上に「お問い合わせフォーム」と出る', async ({ page }) => {
   await page.goto('/');
   const contact = page.locator('#contact');
   await expect(contact.getByText('MAIL ME')).toHaveCount(0);
-  const lead = await contact.getByText('お問い合わせはこちらから。').boundingBox();
-  const first = await contact.getByRole('link', { name: /メール/ }).boundingBox();
-  const form = await contact.locator('form').boundingBox();
-  // 一言のすぐ下にフォームか連絡先が続く
-  expect(Math.min(first!.y, form!.y) - (lead!.y + lead!.height)).toBeLessThan(48);
+  await expect(contact.getByText('お問い合わせはこちらから')).toHaveCount(0);
+  const card = contact.getByTestId('contact-card');
+  const heading = card.getByRole('heading', { name: 'お問い合わせフォーム' });
+  await expect(heading).toBeVisible();
+  const h = (await heading.boundingBox())!;
+  const name = (await card.getByLabel('お名前').boundingBox())!;
+  expect(h.y).toBeLessThan(name.y);
 });
 
 test('PC: 左に見出しと連絡先、右にフォームのカードを見出しと同じ高さから並べる', async ({ page }) => {
@@ -64,22 +66,22 @@ test('PC: 左に見出しと連絡先、右にフォームのカードを見出�
   await page.waitForTimeout(1500);
   const big = (await contact.getByText("Let's talk.").boundingBox())!;
   const card = (await contact.getByTestId('contact-card').boundingBox())!;
-  const lead = (await contact.getByText('お問い合わせはこちらから。').boundingBox())!;
+  const links = (await contact.getByRole('link', { name: /メール/ }).boundingBox())!;
   expect(card.x).toBeGreaterThan(big.x + big.width - 1); // 見出しの右
   expect(Math.abs(card.y - big.y)).toBeLessThan(60); // 見出しと同じ高さから
   expect(card.x + card.width).toBeGreaterThan(1440 - 40 - 2); // 右に空白を残さない
-  expect(lead.x + lead.width).toBeLessThan(card.x); // 一言は左の列
+  expect(links.x + links.width).toBeLessThan(card.x); // 連絡先は左の列
 });
 
 test.describe('スマホ', () => {
   test.use({ viewport: { width: 390, height: 844 } });
-  test('見出し → 一言 → 連絡先 → フォームの順に縦に並ぶ', async ({ page }) => {
+  test('見出し → 連絡先 → フォームの順に縦に並ぶ', async ({ page }) => {
     await page.goto('/');
     const contact = page.locator('#contact');
-    const lead = (await contact.getByText('お問い合わせはこちらから。').boundingBox())!;
+    const big = (await contact.getByText("Let's talk.").boundingBox())!;
     const links = (await contact.getByRole('link', { name: /メール/ }).boundingBox())!;
     const card = (await contact.getByTestId('contact-card').boundingBox())!;
-    expect(links.y).toBeGreaterThan(lead.y);
+    expect(links.y).toBeGreaterThan(big.y);
     expect(card.y).toBeGreaterThan(links.y);
     expect(card.x + card.width).toBeLessThanOrEqual(390);
   });

@@ -42,6 +42,7 @@ export function ContactForm({ email }: { email: string }) {
 
   return (
     <div className={styles.card} data-testid="contact-card">
+    <h3 className={`jp ${styles.formTitle}`}>お問い合わせフォーム</h3>
     <form className={styles.form} onSubmit={submit}>
       <label className={styles.field}>
         <span>お名前</span>

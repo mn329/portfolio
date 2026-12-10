@@ -37,7 +37,7 @@ export function Skills({ groups }: { groups: SkillGroup[] }) {
       <div className="sHead"><span className="no">03</span><h2>SKILLS</h2></div>
       <div className={styles.lead}>
         <div className={styles.count}><span ref={count}>{total}</span><small>TECHNOLOGIES</small></div>
-        <p className="jp">プロジェクトを通じて、モバイル・Web（フロントエンド・バックエンド）を横断して開発。MAIN はよく使っている技術です。</p>
+        <p className="jp">モバイルから Web のフロントエンド・バックエンドまで、横断して開発。MAIN は特によく使う技術。</p>
       </div>
       {groups.map((g) => (
         <div key={g.no} className={styles.row}>

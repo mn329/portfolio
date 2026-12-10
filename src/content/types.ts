@@ -8,7 +8,7 @@ export type Work = {
   title: string;
   /** 行のラベル 例: 個人開発 */
   label: string;
-  /** 詳細上部 例: 個人開発 · App Store 公開 */
+  /** 詳細上部 例: 個人開発・App Store 公開 */
   category: string;
   /** 専門用語なしの一言 */
   summary: string;

@@ -25,10 +25,10 @@ test('作品の行に名前と一言が出る', async ({ page }) => {
   await expect(row).toContainText('ライブや映画の「感動」を、チケットと一緒に残せるアプリ');
 });
 
-test('Skills に 21 技術・Experience に 9 件', async ({ page }) => {
+test('Skills に 21 技術・Experience に 10 件', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#skills [data-skill]')).toHaveCount(21);
-  await expect(page.locator('#experience li')).toHaveCount(9);
+  await expect(page.locator('#experience li')).toHaveCount(10);
 });
 
 test('Skills のタイルはアイコン・技術名・MAIN だけ（プロダクト名は出さない）', async ({ page }) => {
@@ -55,6 +55,13 @@ test('Contact の GitHub・X・メールはアイコンと名前で出る', asyn
   await expect(x).toHaveAttribute('href', 'https://x.com/minato_engineer');
   await expect(x).toContainText('@minato_engineer');
   await expect(x.locator('svg')).toBeAttached();
+});
+
+test('Experience に Forest（ドットログ業務委託・2025.03）が入っている', async ({ page }) => {
+  await page.goto('/');
+  const item = page.locator('#experience li').filter({ hasText: 'Forest' });
+  await expect(item).toHaveCount(1);
+  await expect(item).toContainText('2025.03');
 });
 
 test('Contact にメールと GitHub', async ({ page }) => {

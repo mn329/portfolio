@@ -7,8 +7,8 @@ export const works: Work[] = [
   {
     slug: 'nostargia',
     title: 'Nostargia',
-    label: 'チーム開発 · PM',
-    category: 'チーム開発 · U-22プロコン',
+    label: 'チーム開発・PM',
+    category: 'チーム開発・学内コンテスト',
     summary: '日記を、星空に。書いた気持ちが星になって夜空に浮かぶ日記アプリ（Web）',
     stack: 'React / Three.js / Gemini',
     meta: [
@@ -34,13 +34,13 @@ export const works: Work[] = [
     slug: 'forest',
     title: 'Forest',
     label: '業務委託',
-    category: '業務委託 · 株式会社ドットログ',
+    category: '業務委託・株式会社ドットログ',
     summary: 'フットサル大会の参加、管理アプリ',
     stack: 'Flutter / Supabase',
     meta: [
       { label: 'ROLE', value: 'モバイル実装' },
       { label: 'TEAM', value: '2人' },
-      { label: 'PERIOD', value: '2025.03 〜' },
+      { label: 'PERIOD', value: '2025.03〜' },
       { label: 'PLATFORM', value: 'iOS / Android' },
     ],
     overview:
@@ -59,7 +59,7 @@ export const works: Work[] = [
     slug: 'recolle',
     title: 'recolle',
     label: '個人開発',
-    category: '個人開発 · App Store 公開',
+    category: '個人開発・App Store 公開',
     summary: 'ライブや映画の「感動」を、チケットと一緒に残せるアプリ',
     stack: 'Flutter / Supabase',
     meta: [
@@ -79,7 +79,7 @@ export const works: Work[] = [
     challenges: [
       { title: '公演情報を手入力せずに集めたい', problem: 'お気に入りアーティストの今後の公演を自動で集めたいが、Gemini の検索グラウンディングは無料枠では使えなかった。', solution: 'MusicBrainz で公式サイトを特定し、ライブ・ツアーのページを Gemini の URL context で読み取って公演を抽出。結果は24時間キャッシュする。' },
       { title: '記録作成画面の肥大化', problem: '記録作成画面にロジックが集中し、変更のたびに影響範囲が読めなくなっていた。', solution: '入力内容と操作を RecordFormViewModel に集約し、画面を部品に分割（680行削減）。ViewModel には単体テストを追加した。' },
-      { title: '高解像度画像が重い', problem: 'チケット写真のアップロードが重く、一覧表示のメモリ負荷も高かった。', solution: '長辺1920px・JPEG品質78へ再圧縮し、表示時は縮小デコード。Storage 側でも容量と MIME を制限した。' },
+      { title: '高解像度画像が重い', problem: 'チケット写真のアップロードが重く、一覧表示のメモリ負荷も高かった。', solution: '長辺1920px・JPEG 品質78へ再圧縮し、表示時は縮小デコード。Storage 側でも容量と MIME を制限した。' },
     ],
     links: [],
     screenshots: shots('recolle', 'recolle'),
@@ -89,13 +89,13 @@ export const works: Work[] = [
     slug: 'beercheers',
     title: 'beercheers',
     label: '個人開発',
-    category: '個人開発 · App Store 公開',
+    category: '個人開発・App Store 公開',
     summary: 'スマホを振るだけで、離れた仲間と乾杯できるアプリ',
     stack: 'Swift / Firebase / watchOS',
     meta: [
       { label: 'ROLE', value: '企画・デザイン・実装' },
       { label: 'TEAM', value: '個人' },
-      { label: 'PERIOD', value: '2026.05 — 09' },
+      { label: 'PERIOD', value: '2026.05〜2026.09' },
       { label: 'PLATFORM', value: 'iOS / watchOS' },
     ],
     overview:
