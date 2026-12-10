@@ -35,7 +35,7 @@ export const works: Work[] = [
     title: 'Forest',
     label: '業務委託',
     category: '業務委託 · 株式会社ドットログ',
-    summary: 'フットサル大会の運営をスマホで管理できるアプリ',
+    summary: 'フットサル大会の参加、管理アプリ',
     stack: 'Flutter / Supabase',
     meta: [
       { label: 'ROLE', value: 'モバイル実装' },
