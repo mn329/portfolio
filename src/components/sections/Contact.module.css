@@ -5,11 +5,11 @@
 .side{container-type:inline-size}
 .big{font-size:clamp(48px,24cqi,170px);font-weight:800;letter-spacing:-.05em;line-height:.9;white-space:nowrap}
 .links{display:flex;flex-wrap:wrap;gap:12px;list-style:none;margin-top:32px}
-.links a{display:flex;align-items:center;gap:14px;padding:10px 22px 10px 10px;border:1px solid rgba(243,241,237,.22);border-radius:99px;transition:border-color .3s,background .3s}
-.links a:hover{border-color:var(--accent);background:rgba(255,90,54,.08)}
+.links a,.links button{font:inherit;color:inherit;background:none;cursor:pointer;text-align:left;display:flex;align-items:center;gap:14px;padding:10px 22px 10px 10px;border:1px solid rgba(243,241,237,.22);border-radius:99px;transition:border-color .3s,background .3s}
+.links a:hover,.links button:hover{border-color:var(--accent);background:rgba(255,90,54,.08)}
 .icon{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--bg);color:var(--ink);transition:background .3s,color .3s}
 .icon svg{width:20px;height:20px}
-.links a:hover .icon{background:var(--accent);color:#fff}
+.links a:hover .icon,.links button:hover .icon{background:var(--accent);color:#fff}
 .name{display:block;font-size:15px;font-weight:700}
 .sub{display:block;font-size:12px;color:#bdb8af;margin-top:2px}
 

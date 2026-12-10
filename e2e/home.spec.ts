@@ -47,8 +47,8 @@ test('Contact の GitHub・X・メールはアイコンと名前で出る', asyn
   const gh = contact.getByRole('link', { name: /GitHub/ });
   await expect(gh).toHaveAttribute('href', 'https://github.com/mn329');
   await expect(gh.locator('svg')).toBeAttached();
-  const mail = contact.getByRole('link', { name: /メール/ });
-  await expect(mail).toHaveAttribute('href', 'mailto:nnkm8329@gmail.com');
+  const mail = contact.getByRole('button', { name: /メール/ });
+  await expect(mail).toContainText('nnkm8329@gmail.com');
   await expect(mail.locator('svg')).toBeAttached();
   await expect(gh).toContainText('@mn329');
   const x = contact.getByRole('link', { name: /^X/ });
@@ -66,7 +66,7 @@ test('Experience に Forest（ドットログ業務委託・2025.03）が入っ�
 
 test('Contact にメールと GitHub', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('#contact a[href="mailto:nnkm8329@gmail.com"]')).not.toHaveCount(0);
+  await expect(page.locator('#contact').getByText('nnkm8329@gmail.com')).toBeVisible();
   await expect(page.locator('#contact a[href="https://github.com/mn329"]')).toBeAttached();
 });
 

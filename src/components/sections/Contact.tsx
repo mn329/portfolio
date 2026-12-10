@@ -1,5 +1,5 @@
 'use client';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import type { Profile } from '@/content/types';
@@ -10,6 +10,34 @@ import styles from './Contact.module.css';
 
 // https://github.com/mn329 → @mn329
 const handle = (url: string) => `@${url.replace(/\/+$/, '').split('/').pop()}`;
+
+// メールアプリがない PC でも困らないよう、押すとアドレスをコピーする
+function CopyMail({ email }: { email: string }) {
+  const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle');
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(email);
+      setState('copied');
+    } catch {
+      setState('failed');
+    }
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setState('idle'), 2000);
+  };
+  const sub = state === 'copied' ? 'コピーしました ✓' : state === 'failed' ? 'コピーできませんでした' : email;
+  return (
+    <button type="button" onClick={copy} title="クリックでアドレスをコピー">
+      <span className={styles.icon}><MailIcon /></span>
+      <span>
+        <span className={styles.name}>メール</span>
+        <span className={styles.sub} aria-live="polite">{sub}</span>
+        {/* コピーできなかったときも、アドレスは読める・選べるようにしておく */}
+        {state === 'failed' && <span className={styles.sub}>{email}</span>}
+      </span>
+    </button>
+  );
+}
 
 export function Contact({ profile }: { profile: Profile }) {
   const scope = useRef<HTMLElement>(null);
@@ -25,12 +53,7 @@ export function Contact({ profile }: { profile: Profile }) {
         <div className={styles.side}>
           <p className={styles.big}>Let&apos;s talk.</p>
           <ul className={styles.links}>
-            <li>
-              <a href={`mailto:${profile.email}`}>
-                <span className={styles.icon}><MailIcon /></span>
-                <span><span className={styles.name}>メール</span><span className={styles.sub}>{profile.email}</span></span>
-              </a>
-            </li>
+            <li><CopyMail email={profile.email} /></li>
             <li>
               <a href={profile.github} target="_blank" rel="noopener">
                 <span className={styles.icon}><GitHubIcon /></span>

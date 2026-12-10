@@ -66,7 +66,7 @@ test('PC: 左に見出しと連絡先、右にフォームのカードを見出�
   await page.waitForTimeout(1500);
   const big = (await contact.getByText("Let's talk.").boundingBox())!;
   const card = (await contact.getByTestId('contact-card').boundingBox())!;
-  const links = (await contact.getByRole('link', { name: /メール/ }).boundingBox())!;
+  const links = (await contact.getByRole('button', { name: /メール/ }).boundingBox())!;
   expect(card.x).toBeGreaterThan(big.x + big.width - 1); // 見出しの右
   expect(Math.abs(card.y - big.y)).toBeLessThan(60); // 見出しと同じ高さから
   expect(card.x + card.width).toBeGreaterThan(1440 - 40 - 2); // 右に空白を残さない
@@ -79,10 +79,23 @@ test.describe('スマホ', () => {
     await page.goto('/');
     const contact = page.locator('#contact');
     const big = (await contact.getByText("Let's talk.").boundingBox())!;
-    const links = (await contact.getByRole('link', { name: /メール/ }).boundingBox())!;
+    const links = (await contact.getByRole('button', { name: /メール/ }).boundingBox())!;
     const card = (await contact.getByTestId('contact-card').boundingBox())!;
     expect(links.y).toBeGreaterThan(big.y);
     expect(card.y).toBeGreaterThan(links.y);
     expect(card.x + card.width).toBeLessThanOrEqual(390);
+  });
+});
+
+test.describe('メールのコピー', () => {
+  test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
+  test('メールボタンを押すとアドレスがコピーされ、「コピーしました」と出る', async ({ page }) => {
+    await page.goto('/');
+    const mail = page.locator('#contact').getByRole('button', { name: /メール/ });
+    await mail.click();
+    await expect(mail).toContainText('コピーしました');
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('nnkm8329@gmail.com');
+    // 少しするとアドレスの表示に戻る
+    await expect(mail).toContainText('nnkm8329@gmail.com', { timeout: 4000 });
   });
 });
