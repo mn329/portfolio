@@ -38,6 +38,18 @@ test('リンクのない作品では LINKS セクションを出さない', asyn
   await expect(page.getByRole('heading', { name: 'LINKS' })).toHaveCount(0);
 });
 
+for (const [slug, store, repo] of [
+  ['recolle', 'https://apps.apple.com/jp/app/id6762868760', 'https://github.com/mn329/recolle'],
+  ['beercheers', 'https://apps.apple.com/jp/app/id6815902541', 'https://github.com/mn329/beer_cheers'],
+]) {
+  test(`${slug} の LINKS に App Store と GitHub`, async ({ page }) => {
+    await page.goto(`/works/${slug}`);
+    await expect(page.getByRole('heading', { name: 'LINKS' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'App Store ↗', exact: true })).toHaveAttribute('href', store);
+    await expect(page.getByRole('link', { name: 'GitHub ↗', exact: true })).toHaveAttribute('href', repo);
+  });
+}
+
 test('存在しない slug は 404', async ({ page }) => {
   const res = await page.goto('/works/unknown');
   expect(res?.status()).toBe(404);

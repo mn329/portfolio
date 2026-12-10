@@ -81,7 +81,10 @@ export const works: Work[] = [
       { title: '記録作成画面の肥大化', problem: '記録作成画面にロジックが集中し、変更のたびに影響範囲が読めなくなっていた。', solution: '入力内容と操作を RecordFormViewModel に集約し、画面を部品に分割（680行削減）。ViewModel には単体テストを追加した。' },
       { title: '高解像度画像が重い', problem: 'チケット写真のアップロードが重く、一覧表示のメモリ負荷も高かった。', solution: '長辺1920px・JPEG 品質78へ再圧縮し、表示時は縮小デコード。Storage 側でも容量と MIME を制限した。' },
     ],
-    links: [],
+    links: [
+      { label: 'App Store ↗', url: 'https://apps.apple.com/jp/app/id6762868760' },
+      { label: 'GitHub ↗', url: 'https://github.com/mn329/recolle' },
+    ],
     screenshots: shots('recolle', 'recolle'),
     order: 3,
   },
@@ -111,7 +114,10 @@ export const works: Work[] = [
       { title: 'Apple Watch での乾杯検知', problem: 'Apple Watch では腕の上げ下げなど乾杯以外の動きにも反応し、画面が消えると検知も止まってしまった。', solution: '横方向の加速度を優先する判定に調整し、Extended Runtime Session で画面オフ中も検知を続けるようにした。' },
       { title: '衝撃検知の誤検知', problem: '起動直後のノイズや連打で、乾杯を誤検知していた。', solution: '通常 2.4G の閾値に、起動直後の猶予期間と 0.42 秒のクールダウンを組み合わせた。Watch 側にも同じ仕組みを実装。' },
     ],
-    links: [],
+    links: [
+      { label: 'App Store ↗', url: 'https://apps.apple.com/jp/app/id6815902541' },
+      { label: 'GitHub ↗', url: 'https://github.com/mn329/beer_cheers' },
+    ],
     screenshots: shots('beercheers', 'beercheers'),
     order: 4,
   },
