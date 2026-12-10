@@ -23,7 +23,7 @@ export function Contact({ profile }: { profile: Profile }) {
       <h2 className="srOnly">CONTACT</h2>
       <div className={styles.body}>
         <div className={styles.side}>
-          <p className={styles.big}><span>Let&apos;s</span> <span>talk.</span></p>
+          <p className={styles.big}>Let&apos;s talk.</p>
           <p className={`jp ${styles.lead}`}>お問い合わせはこちらから。</p>
           <ul className={styles.links}>
             <li>

@@ -1,8 +1,9 @@
 .contact{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;justify-content:center;background:var(--ink);color:var(--bg);padding:12vh var(--pad)}
 /* 左: 見出し・一言・連絡先、右: フォームのカード（見出しと同じ高さから）。狭い画面では縦に並ぶ */
 .body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,600px);gap:48px 64px;align-items:start}
-.big{font-size:clamp(64px,9vw,150px);font-weight:800;letter-spacing:-.05em;line-height:.9}
-.big span{display:block}
+/* 左の列の幅いっぱいに 1 行で収まる大きさ（cqi = 列の幅の 1%） */
+.side{container-type:inline-size}
+.big{font-size:clamp(48px,24cqi,170px);font-weight:800;letter-spacing:-.05em;line-height:.9;white-space:nowrap}
 .lead{margin-top:32px;font-size:15px;color:#bdb8af}
 .links{display:flex;flex-wrap:wrap;gap:12px;list-style:none;margin-top:20px}
 .links a{display:flex;align-items:center;gap:14px;padding:10px 22px 10px 10px;border:1px solid rgba(243,241,237,.22);border-radius:99px;transition:border-color .3s,background .3s}
@@ -13,22 +14,21 @@
 .name{display:block;font-size:15px;font-weight:700}
 .sub{display:block;font-size:12px;color:#bdb8af;margin-top:2px}
 
-/* フォームは明るいカードにして、入力する場所だとすぐ分かるように */
-.card{background:var(--bg);color:var(--ink);border-radius:24px;padding:36px}
+/* フォームは黒い背景になじむ、うっすら明るいカード */
+.card{background:rgba(243,241,237,.04);border:1px solid rgba(243,241,237,.14);border-radius:24px;padding:36px}
 .form{display:grid;gap:16px}
-.field{display:grid;gap:8px;font-size:13px;font-weight:500;color:#55504a}
-.field input,.field textarea{font:inherit;font-size:16px;font-weight:400;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;resize:vertical;transition:border-color .3s,box-shadow .3s}
+.field{display:grid;gap:8px;font-size:13px;color:#bdb8af}
+.field input,.field textarea{font:inherit;font-size:16px;color:var(--bg);background:rgba(243,241,237,.06);border:1px solid rgba(243,241,237,.2);border-radius:12px;padding:12px 14px;resize:vertical;transition:border-color .3s,box-shadow .3s}
 .field input:focus,.field textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,90,54,.15)}
 .bot{position:absolute;left:-9999px}
 .send{justify-self:start;font:inherit;font-size:15px;font-weight:700;letter-spacing:.08em;color:#fff;background:var(--accent);border:0;border-radius:99px;padding:16px 40px;cursor:pointer;transition:transform .3s,opacity .3s}
 .send:hover{transform:translateY(-2px)}
 .send:disabled{opacity:.6;cursor:wait}
-.err{font-size:14px;line-height:1.8;color:#c2381a}
+.err{font-size:14px;line-height:1.8;color:#ffb3a1}
 .err a{text-decoration:underline}
 .done{font-size:16px;line-height:1.9}
 
 @media(max-width:800px){
   .body{grid-template-columns:1fr}
-  .big{font-size:18vw}
   .card{padding:24px 20px}
 }
