@@ -28,7 +28,7 @@ export function Contact({ profile }: { profile: Profile }) {
     <section ref={scope} className={styles.contact} id="contact">
       <h2 className="srOnly">CONTACT</h2>
       <p className={styles.big}>Let&apos;s talk.</p>
-      <p className={`jp ${styles.lead}`}>インターン・選考のご連絡、作品へのご質問など、お気軽にどうぞ。</p>
+      <p className={`jp ${styles.lead}`}>お問い合わせはこちらから。</p>
       <div className={styles.row}>
         <div className={styles.links}>
           <a href={profile.github} target="_blank" rel="noopener">GITHUB ↗</a>
