@@ -1,3 +1,8 @@
-.footer{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between;padding:28px var(--pad);background:var(--ink);color:var(--muted);font-size:12px;letter-spacing:.2em;border-top:1px solid rgba(255,255,255,.08)}
+.footer{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between;align-items:center;padding:28px var(--pad);background:var(--ink);color:var(--muted);font-size:12px;letter-spacing:.2em;border-top:1px solid rgba(255,255,255,.08)}
 .links{display:flex;gap:24px}
-.links a:hover{color:var(--bg)}
+.links a,.links button{display:inline-flex;align-items:center;gap:8px;font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;transition:color .3s}
+.links svg{width:14px;height:14px;flex:none}
+.links a:hover,.links button:hover{color:var(--bg)}
+.mail{position:relative}
+.bubble{position:absolute;bottom:calc(100% + 10px);left:0;translate:0 4px;white-space:nowrap;padding:6px 10px;border-radius:8px;background:var(--bg);color:var(--ink);font-size:11px;letter-spacing:.05em;opacity:0;pointer-events:none;transition:opacity .2s,translate .2s}
+.bubble.show{opacity:1;translate:0 0}

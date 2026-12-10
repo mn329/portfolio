@@ -27,7 +27,7 @@ export default async function WorkPage({ params }: Props) {
   return (
     <>
       <WorkDetail work={works[index]} index={index} next={getNextWork(works, slug)} />
-      <Footer updated={updated} github={profile.github} email={profile.email} />
+      <Footer updated={updated} profile={profile} />
     </>
   );
 }

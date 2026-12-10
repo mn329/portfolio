@@ -20,7 +20,7 @@ export default async function Home() {
         <Experience items={timeline} />
         <Contact profile={profile} />
       </main>
-      <Footer updated={updated} github={profile.github} email={profile.email} />
+      <Footer updated={updated} profile={profile} />
     </>
   );
 }

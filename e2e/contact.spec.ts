@@ -103,8 +103,34 @@ test.describe('メールのコピー', () => {
     const after = (await mail.boundingBox())!;
     expect(after.width).toBeCloseTo(before.width, 0);
     expect(after.height).toBeCloseTo(before.height, 0);
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('nnkm8329@gmail.com');
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('nnkm8329@gmail.com');
     // 少しするとアドレスの表示に戻る
     await expect(mail).toContainText('nnkm8329@gmail.com', { timeout: 4000 });
+  });
+});
+
+test.describe('フッター', () => {
+  test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
+  test('Contact と同じく メール・GitHub・X がアイコン付きで並び、メールはコピーになる', async ({ page }) => {
+    await page.goto('/');
+    const footer = page.locator('footer');
+    await expect(footer.locator('a[href^="mailto:"]')).toHaveCount(0);
+    await expect(footer.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/mn329');
+    await expect(footer.getByRole('link', { name: 'X' })).toHaveAttribute('href', 'https://x.com/minato_engineer');
+    await expect(footer.locator('svg')).toHaveCount(3);
+    const mail = footer.getByRole('button', { name: /メール/ });
+    await mail.scrollIntoViewIfNeeded();
+    const before = (await mail.boundingBox())!;
+    await expect(async () => {
+      await mail.click();
+      await expect(mail).toContainText('コピーしました', { timeout: 1000 });
+    }).toPass({ timeout: 10_000 });
+    expect((await mail.boundingBox())!.width).toBeCloseTo(before.width, 0);
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('nnkm8329@gmail.com');
+  });
+  test('作品詳細のフッターも同じ', async ({ page }) => {
+    await page.goto('/works/recolle');
+    await expect(page.locator('footer').getByRole('link', { name: 'X' })).toBeAttached();
+    await expect(page.locator('footer').getByRole('button', { name: /メール/ })).toBeAttached();
   });
 });
