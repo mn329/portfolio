@@ -22,6 +22,16 @@ export function scrollToId(lenis: Lenis | null, id: string) {
   else el.scrollIntoView({ behavior: prefersMotion() ? 'smooth' : 'auto' });
 }
 
+/** URL のハッシュの位置へ移動し、ハッシュを URL から消す。ページを開いたとき（top=true）はハッシュがなければ先頭へ */
+function goToHash(top: boolean) {
+  const hash = window.location.hash;
+  const target = hash ? document.querySelector<HTMLElement>(hash) : null;
+  if (!target && !top) return;
+  if (current) current.scrollTo(target ?? 0, top ? { immediate: true, force: true } : { duration: 1.6, force: true });
+  else if (target) target.scrollIntoView({ behavior: !top && prefersMotion() ? 'smooth' : 'auto' });
+  if (hash) history.replaceState(history.state, '', window.location.pathname + window.location.search);
+}
+
 export function SmoothScroll({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
@@ -45,13 +55,16 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
   // ページごとに 1 回だけ動かす（Lenis の用意で再実行すると、ハッシュが消えた後で先頭に戻ってしまう）。
   // Lenis は上の effect で先に用意されるので、ここでは共有中のインスタンス（current）を使う
   useEffect(() => {
-    const hash = window.location.hash;
-    const target = hash ? document.querySelector<HTMLElement>(hash) : null;
-    if (current) current.scrollTo(target ?? 0, { immediate: true, force: true });
-    else if (target) target.scrollIntoView();
-    if (hash) history.replaceState(history.state, '', window.location.pathname + window.location.search);
+    goToHash(true);
     requestAnimationFrame(() => ScrollTrigger.refresh());
   }, [pathname]);
+
+  // 同じページで #contact などハッシュだけ変わったときも、その位置へ移動して URL から消す
+  useEffect(() => {
+    const onHash = () => goToHash(false);
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
 
   return <>{children}</>;
 }

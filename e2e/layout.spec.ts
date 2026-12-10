@@ -13,6 +13,14 @@ test('ヘッダーのナビで Works へ移動できる', async ({ page }) => {
   await expect(page).toHaveURL('/'); // URL に #works を付けない
 });
 
+test('同じページで #contact だけ変わっても、Contact に移動して URL から消す', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForTimeout(1000);
+  await page.goto('/#contact'); // ページは読み直されず、ハッシュだけ変わる
+  await expect(page.locator('#contact')).toBeInViewport();
+  await expect(page).toHaveURL('/');
+});
+
 test('/#works を直接開くと Works に移動し、URL から #works を消す', async ({ page }) => {
   await page.goto('/#works');
   await expect(page.locator('#works')).toBeInViewport();
