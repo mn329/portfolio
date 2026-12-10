@@ -33,10 +33,15 @@ export function ContactForm({ email }: { email: string }) {
   };
 
   if (status === 'sent') {
-    return <p className={`jp ${styles.done}`} role="status">送信しました。ありがとうございます。<br />内容を確認して、メールでお返事します。</p>;
+    return (
+      <div className={styles.card} data-testid="contact-card">
+        <p className={`jp ${styles.done}`} role="status">送信しました。ありがとうございます。<br />内容を確認して、メールでお返事します。</p>
+      </div>
+    );
   }
 
   return (
+    <div className={styles.card} data-testid="contact-card">
     <form className={styles.form} onSubmit={submit}>
       <label className={styles.field}>
         <span>お名前</span>
@@ -61,5 +66,6 @@ export function ContactForm({ email }: { email: string }) {
         {status === 'sending' ? '送信中…' : '送信する'}
       </button>
     </form>
+    </div>
   );
 }
