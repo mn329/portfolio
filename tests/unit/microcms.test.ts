@@ -39,6 +39,11 @@ describe('mapProfile', () => {
     expect(p.strengths).toEqual([]);
   });
   const base = { nameJa: 'a', nameEn: 'b c', role: 'r', school: 's', areas: '', origin: 'o', grade: 'g', github: 'https://github.com/mn329', email: 'e@x', updatedAt: '2027-01-01T00:00:00Z' };
+  it('keeps hobby only when filled', () => {
+    expect(mapProfile({ ...base, hobby: '音楽' }).hobby).toBe('音楽');
+    expect(mapProfile({ ...base, hobby: '' }).hobby).toBeUndefined();
+    expect(mapProfile(base).hobby).toBeUndefined();
+  });
   it('keeps an https X URL', () => expect(mapProfile({ ...base, x: 'https://x.com/mn329' }).x).toBe('https://x.com/mn329'));
   it('drops an empty or non-https X URL', () => {
     expect(mapProfile(base).x).toBeUndefined();

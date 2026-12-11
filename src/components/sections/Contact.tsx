@@ -4,7 +4,6 @@ import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import type { Profile } from '@/content/types';
 import { prefersMotion } from '@/lib/motion';
-import { CopyLabel } from '@/components/ui/CopyLabel';
 import { useCopy } from '@/components/ui/useCopy';
 import { ContactForm } from './ContactForm';
 import { GitHubIcon, MailIcon, XIcon } from './ContactIcons';
@@ -21,7 +20,11 @@ function CopyMail({ email }: { email: string }) {
       <span className={styles.icon}><MailIcon /></span>
       <span>
         <span className={styles.name}>メール</span>
-        <CopyLabel state={state} idle={email} className={styles.sub} />
+        <span className={styles.sub}>{email}</span>
+      </span>
+      {/* 結果はボタンの上の吹き出しに出す（ボタンの中の文字を変えると大きさが変わるため） */}
+      <span className={`${styles.bubble} ${state === 'idle' ? '' : styles.show}`} role="status">
+        {state === 'copied' ? 'コピーしました ✓' : state === 'failed' ? 'コピーできませんでした' : ''}
       </span>
     </button>
   );

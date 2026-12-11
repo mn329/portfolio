@@ -25,6 +25,12 @@ test('作品の行に名前と一言が出る', async ({ page }) => {
   await expect(row).toContainText('ライブや映画の「感動」を、チケットと一緒に残せるアプリ');
 });
 
+test('About の学年・卒業予定の下に趣味が出る', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#about dt')).toHaveText(['得意領域', '出身・居住地', '学年・卒業予定', '趣味']);
+  await expect(page.locator('#about dd').last()).toHaveText('音楽・旅行');
+});
+
 test('Skills に 21 技術・Experience に 10 件', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#skills [data-skill]')).toHaveCount(21);

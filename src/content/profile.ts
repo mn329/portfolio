@@ -8,6 +8,7 @@ export const profile: Profile = {
   areas: ['モバイル', 'Web'],
   origin: '兵庫県出身 → 東京都在住',
   grade: '3年生・2028年3月卒業予定',
+  hobby: '音楽・旅行',
   strengths: [
     { title: '学び続ける力', body: '学校で React・Next.js・CS を学び、Flutter・SwiftUI は独学で習得。' },
     { title: '行動力と対話力', body: '大阪から東京へ。さまざまなカンファレンスで交流し、FlutterKaigi 2026 の運営にも参加。' },

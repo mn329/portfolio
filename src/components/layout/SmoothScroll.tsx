@@ -27,7 +27,10 @@ function goToHash(top: boolean) {
   const hash = window.location.hash;
   const target = hash ? document.querySelector<HTMLElement>(hash) : null;
   if (!target && !top) return;
-  if (current) current.scrollTo(target ?? 0, top ? { immediate: true, force: true } : { duration: 1.6, force: true });
+  // ハッシュが変わるとブラウザが先に要素の位置へ飛ぶ。Lenis は飛ぶ前の位置を基準に要素の位置を計算して戻してしまうので、
+  // 実際のスクロール量から目標の位置を数値で渡す
+  const y = target ? target.getBoundingClientRect().top + window.scrollY : 0;
+  if (current) current.scrollTo(y, top ? { immediate: true, force: true } : { duration: 1.6, force: true });
   else if (target) target.scrollIntoView({ behavior: !top && prefersMotion() ? 'smooth' : 'auto' });
   if (hash) history.replaceState(history.state, '', window.location.pathname + window.location.search);
 }

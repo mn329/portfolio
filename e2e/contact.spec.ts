@@ -107,6 +107,20 @@ test.describe('メールのコピー', () => {
     // 少しするとアドレスの表示に戻る
     await expect(mail).toContainText('nnkm8329@gmail.com', { timeout: 4000 });
   });
+  for (const width of [1440, 1024, 390]) {
+    test(`${width}px でメールボタンが横に伸びず、アイコンが丸いまま`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/');
+      const mail = page.locator('#contact').getByRole('button', { name: /メール/ });
+      const github = page.locator('#contact').getByRole('link', { name: /GitHub/ });
+      const m = (await mail.boundingBox())!, g = (await github.boundingBox())!;
+      // アドレスの長さぶんだけ広く、高さは他のボタンと同じ
+      expect(m.width).toBeLessThan(280);
+      expect(m.height).toBeCloseTo(g.height, 0);
+      const icon = (await mail.locator('span').first().boundingBox())!;
+      expect(icon.width).toBeCloseTo(icon.height, 0);
+    });
+  }
 });
 
 test.describe('フッター', () => {

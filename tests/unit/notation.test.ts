@@ -9,7 +9,7 @@ const texts = [
   ...works.flatMap((w) => [w.label, w.category, w.summary, w.overview, ...w.meta.map((m) => m.value), ...w.challenges.flatMap((c) => [c.title, c.problem, c.solution])]),
   ...timeline.flatMap((t) => [t.date, t.title, t.body]),
   ...profile.strengths.flatMap((s) => [s.title, s.body]),
-  profile.origin, profile.school, profile.grade,
+  profile.origin, profile.school, profile.grade, profile.hobby ?? '',
 ];
 
 describe('表記の統一', () => {

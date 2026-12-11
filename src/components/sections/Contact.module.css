@@ -11,6 +11,9 @@
 .icon svg{width:20px;height:20px}
 .links a:hover .icon,.links button:hover .icon{background:var(--accent);color:#fff}
 .name{display:block;font-size:15px;font-weight:700}
+.links button{position:relative}
+.bubble{position:absolute;bottom:calc(100% + 10px);left:10px;translate:0 4px;white-space:nowrap;padding:6px 12px;border-radius:8px;background:var(--bg);color:var(--ink);font-size:12px;opacity:0;pointer-events:none;transition:opacity .2s,translate .2s}
+.bubble.show{opacity:1;translate:0 0}
 .sub{display:block;font-size:12px;color:#bdb8af;margin-top:2px}
 
 /* フォームは黒い背景になじむ、うっすら明るいカード */

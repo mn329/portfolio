@@ -17,5 +17,3 @@ main{position:relative;z-index:1}
 .sHead h2{font-size:13px;letter-spacing:.35em;font-weight:500}
 html.motion .reveal{opacity:0;transform:translateY(40px)}
 .srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-/* CopyLabel: 表示を重ねて、今の 1 つだけ見せる（ボタンの大きさを保つ） */
-.copySwap{display:grid}.copySwap>span{grid-area:1/1}.copySwap>[aria-hidden=true]{visibility:hidden}

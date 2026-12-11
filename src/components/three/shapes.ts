@@ -12,7 +12,37 @@ export function mulberry32(seed: number) {
   };
 }
 
-/** 球・スマホ・ブラウザ・散らばりの点群と、点ごとの色（12% がアクセント） */
+/** ヘッドホン（About。趣味の音楽）: 上のバンド + 左右のイヤーカップ */
+function headphones(n: number, rand: () => number) {
+  const out = new Float32Array(n * 3);
+  // 角の丸い四角の輪郭（t: 0..1）
+  const round = (t: number, a: number, b: number) => {
+    const th = t * Math.PI * 2, c = Math.cos(th), s = Math.sin(th);
+    return [a * Math.sign(c) * Math.abs(c) ** 0.6, b * Math.sign(s) * Math.abs(s) ** 0.6];
+  };
+  for (let i = 0; i < n; i++) {
+    const k = rand();
+    let x: number, y: number, z = (rand() - 0.5) * 0.08;
+    if (k < 0.32) {
+      // バンド: 内側と外側の弧 + 間の点
+      const th = (15 + rand() * 150) * (Math.PI / 180), q = rand();
+      const r = q < 0.4 ? 1.3 : q < 0.8 ? 1.45 : 1.3 + rand() * 0.15;
+      x = r * Math.cos(th); y = -0.15 + r * Math.sin(th);
+    } else if (k < 0.37) {
+      // バンドとカップをつなぐ部分
+      x = 1.3 * (rand() < 0.5 ? -1 : 1) + (rand() - 0.5) * 0.06; y = -0.2 + rand() * 0.4;
+    } else {
+      // イヤーカップ: 外枠・クッションの線・中の点。厚みを出すため奥行きを広めに
+      const side = rand() < 0.5 ? -1 : 1, q = rand();
+      const [cx, cy] = q < 0.5 ? round(rand(), 0.32, 0.6) : q < 0.75 ? round(rand(), 0.2, 0.45) : round(rand(), 0.3 * rand(), 0.58 * rand());
+      x = side * 1.3 + cx; y = -0.78 + cy; z = (rand() - 0.5) * 0.4;
+    }
+    out.set([x, y, z], i * 3);
+  }
+  return out;
+}
+
+/** 球・ヘッドホン・スマホ・ブラウザ・散らばりの点群と、点ごとの色（12% がアクセント） */
 export function createShapes(n = COUNT, rand: () => number = Math.random) {
   const sphere = new Float32Array(n * 3);
   const phone = new Float32Array(n * 3);
@@ -53,7 +83,8 @@ export function createShapes(n = COUNT, rand: () => number = Math.random) {
 
     colors.set(rand() < 0.12 ? [1, 0.35, 0.21] : [0.07, 0.07, 0.07], i * 3);
   }
-  return { sphere, phone, web, scatter, colors };
+  // 既存の形の並びを変えないよう、ヘッドホンは最後に作る
+  return { sphere, headphones: headphones(n, rand), phone, web, scatter, colors };
 }
 
 const smooth = (x: number) => x * x * (3 - 2 * x);
@@ -61,7 +92,9 @@ const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 
 /** スクロール量 p (0..1) → どの形からどの形へ、どこまで変形したか */
 export function morphState(p: number) {
-  if (p < 0.25) return { from: 'sphere', to: 'phone', f: smooth(clamp01((p - 0.08) / 0.17)) } as const;
+  // 球 → About でヘッドホン → Works の手前でスマホ
+  if (p < 0.17) return { from: 'sphere', to: 'headphones', f: smooth(clamp01((p - 0.02) / 0.07)) } as const;
+  if (p < 0.25) return { from: 'headphones', to: 'phone', f: smooth(clamp01((p - 0.17) / 0.07)) } as const;
   return { from: 'phone', to: 'web', f: smooth(clamp01((p - 0.42) / 0.18)) } as const;
 }
 

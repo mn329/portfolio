@@ -39,6 +39,8 @@ export type Profile = {
   areas: string[];
   origin: string;
   grade: string;
+  /** 趣味。空なら About に出さない */
+  hobby?: string;
   strengths: Strength[];
   github: string;
   /** X（旧 Twitter）の URL。空なら Contact に出さない */

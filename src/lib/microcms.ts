@@ -14,7 +14,7 @@ export type CmsWork = {
 export type CmsTimeline = { id: string; date: string; title: string; body: string; order: number; updatedAt: string };
 export type CmsStrength = { fieldId: 'strength'; title: string; body: string };
 export type CmsProfile = {
-  nameJa: string; nameEn: string; role: string; school: string; areas: string; origin: string; grade: string;
+  nameJa: string; nameEn: string; role: string; school: string; areas: string; origin: string; grade: string; hobby?: string;
   strengths?: CmsStrength[]; github: string; x?: string; email: string; updatedAt: string;
 };
 
@@ -39,6 +39,7 @@ export function mapProfile(p: CmsProfile): Profile {
   return {
     nameJa: p.nameJa, nameEn: p.nameEn, role: p.role, school: p.school, areas: list(p.areas), origin: p.origin, grade: p.grade,
     strengths: (p.strengths ?? []).map(({ title, body }) => ({ title, body })), github: p.github, email: p.email,
+    ...(p.hobby ? { hobby: p.hobby } : {}),
     ...(p.x && /^https:\/\//.test(p.x) ? { x: p.x } : {}),
   };
 }

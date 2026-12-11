@@ -40,6 +40,7 @@ export function About({ profile }: { profile: Profile }) {
             <div><dt>得意領域</dt><dd className={styles.chips}>{profile.areas.map((a) => <span key={a}>{a}</span>)}</dd></div>
             <div><dt>出身・居住地</dt><dd>{profile.origin}</dd></div>
             <div><dt>学年・卒業予定</dt><dd>{profile.grade}</dd></div>
+            {profile.hobby && <div><dt>趣味</dt><dd>{profile.hobby}</dd></div>}
           </dl>
         </div>
       </div>
