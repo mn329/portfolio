@@ -67,10 +67,11 @@ export function WorkDetail({ work, index, next }: { work: Work; index: number; n
       </dl>
       {work.screenshots.length > 0 && (
         <div className={styles.gal}>
-          {work.screenshots.map((s) => (
+          {work.screenshots.map((s, i) => (
             <div key={s.src} className={styles.ph}>
               {/* eslint-disable-next-line @next/next/no-img-element -- 静的書き出しで最適化しないため */}
-              <img src={s.src} alt={s.alt} loading="lazy" />
+              {/* 最初に見える 2 枚はすぐ読み込み、1 枚目を最優先にする（一番大きく見える画像なので） */}
+              <img src={s.src} alt={s.alt} loading={i < 2 ? 'eager' : 'lazy'} fetchPriority={i === 0 ? 'high' : 'auto'} decoding="async" />
             </div>
           ))}
         </div>

@@ -27,7 +27,7 @@ export function About({ profile }: { profile: Profile }) {
         <figure className={styles.photo}>
           <div className={styles.mask}>
             {/* eslint-disable-next-line @next/next/no-img-element -- 静的書き出しで最適化しないため */}
-            <img src="/images/profile.webp" alt={`${profile.nameJa}の写真`} width={800} height={800} />
+            <img src="/images/profile.webp" alt={`${profile.nameJa}の写真`} width={800} height={800} fetchPriority="high" decoding="async" />
           </div>
         </figure>
         <div>

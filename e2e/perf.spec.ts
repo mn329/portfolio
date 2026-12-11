@@ -107,3 +107,18 @@ test('スクロール中は毎フレーム描く（間引かない）', async ({
   expect(r.draws).toBeGreaterThan(r.frames * 0.85);
 });
 
+
+test('写真の読み込みを邪魔しないよう、Skills のアイコンは見える近くまで読み込まない', async ({ page }) => {
+  await page.goto('/');
+  const icons = page.locator('#skills img');
+  expect(await icons.count()).toBeGreaterThan(10);
+  for (const l of await icons.evaluateAll((els) => els.map((e) => e.getAttribute('loading')))) expect(l).toBe('lazy');
+  await expect(page.locator('#about img')).toHaveAttribute('fetchpriority', 'high');
+});
+
+test('作品詳細の最初のスクショはすぐ・優先して読み込む', async ({ page }) => {
+  await page.goto('/works/recolle');
+  const first = page.locator('main img').first();
+  await expect(first).toHaveAttribute('fetchpriority', 'high');
+  await expect(first).not.toHaveAttribute('loading', 'lazy');
+});

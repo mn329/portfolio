@@ -48,7 +48,7 @@ export function Skills({ groups }: { groups: SkillGroup[] }) {
                 <div className={`${styles.tile} ${s.main ? styles.main : ''}`} onMouseMove={glow} data-skill>
                   {s.icon
                     // eslint-disable-next-line @next/next/no-img-element -- 静的書き出しで最適化しないため
-                    ? <img src={`/images/tech/${s.icon}.png`} alt="" width={34} height={34} />
+                    ? <img src={`/images/tech/${s.icon}.png`} alt="" width={34} height={34} loading="lazy" decoding="async" />
                     : <span className={styles.mono} style={{ '--c': s.mono?.color } as React.CSSProperties} aria-hidden>{s.mono?.glyph}</span>}
                   <div className={styles.nm}>{s.name}{s.main && <span className={styles.badgeMain}>MAIN</span>}</div>
                 </div>
