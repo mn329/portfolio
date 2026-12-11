@@ -27,7 +27,8 @@ test.describe('Retina', () => {
   test('3D は 1.5 倍までの解像度で、ふちの補正なしで描く', async ({ page }) => {
     await page.goto('/');
     const canvas = page.getByTestId('scene').locator('canvas');
-    await expect(canvas).toBeAttached({ timeout: 10_000 });
+    // three.js が描画の準備を終えてから調べる（先に getContext すると既定の設定で作られてしまう）
+    await expect(canvas).toHaveAttribute('data-engine', /three\.js/, { timeout: 10_000 });
     const r = await canvas.evaluate((c: HTMLCanvasElement) => ({
       ratio: c.width / c.getBoundingClientRect().width,
       aa: (c.getContext('webgl2') ?? c.getContext('webgl'))?.getContextAttributes()?.antialias,
@@ -121,4 +122,17 @@ test('作品詳細の最初のスクショはすぐ・優先して読み込む',
   const first = page.locator('main img').first();
   await expect(first).toHaveAttribute('fetchpriority', 'high');
   await expect(first).not.toHaveAttribute('loading', 'lazy');
+});
+
+
+test('プロフィール写真は見えてすぐ出始める（0.4 秒で半分以上見えている）', async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.setItem('mi-loaded', '1'));
+  await page.goto('/');
+  await page.waitForTimeout(1000);
+  const mask = page.locator('#about figure > div').first();
+  await page.evaluate(() => window.scrollTo(0, document.getElementById('about')!.offsetTop));
+  await page.waitForTimeout(400);
+  // clip-path: inset(上% ...) の「上」が隠れている割合
+  const hidden = await mask.evaluate((el) => parseFloat(getComputedStyle(el).clipPath.match(/inset\(([\d.]+)/)?.[1] ?? '0'));
+  expect(hidden).toBeLessThan(50);
 });

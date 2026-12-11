@@ -11,8 +11,10 @@ export function About({ profile }: { profile: Profile }) {
   useGSAP(() => {
     if (!prefersMotion()) return;
     const tl = gsap.timeline({ scrollTrigger: { trigger: `.${styles.profile}`, start: 'top 75%' } });
-    tl.to(`.${styles.mask}`, { clipPath: 'inset(0% 0 0 0 round 28px)', duration: 1.4, ease: 'expo.inOut' })
-      .to(`.${styles.mask} img`, { scale: 1, duration: 1.8, ease: 'expo.out' }, '<.2')
+    // 写真はすぐ出始めるように ease-out で短く。
+    // 始まりと終わりを同じ書き方にしないと GSAP が途中を補間できず、最後に一気に出る（写真の読み込みが遅く見えていた）
+    tl.fromTo(`.${styles.mask}`, { clipPath: 'inset(100% 0% 0% 0% round 28px)' }, { clipPath: 'inset(0% 0% 0% 0% round 28px)', duration: 0.9, ease: 'expo.out' })
+      .to(`.${styles.mask} img`, { scale: 1, duration: 1.4, ease: 'expo.out' }, '<')
       .from(`.${styles.name} > *, .${styles.school}`, { y: 40, opacity: 0, stagger: 0.08, duration: 1, ease: 'expo.out' }, '<.1')
       .from(`.${styles.list} > div`, { y: 30, opacity: 0, stagger: 0.08, duration: 0.9, ease: 'expo.out' }, '<.3');
     gsap.to(`.${styles.mask} img`, { yPercent: -12, ease: 'none', scrollTrigger: { trigger: `.${styles.profile}`, start: 'top bottom', end: 'bottom top', scrub: true } });
