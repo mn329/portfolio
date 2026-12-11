@@ -3,7 +3,7 @@ import { useMemo, useRef, type RefObject } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type * as THREE from 'three';
 import { createShapes, createWorkShape, morphState, mulberry32 } from './shapes';
-import { at, scrollProgress, targetOpacity, type Key } from '@/lib/scrollProgress';
+import { at, narrowPlacement, scrollProgress, targetOpacity, type Key } from '@/lib/scrollProgress';
 
 type Props = { detail: boolean; slug: string | null; lost: boolean; animate: boolean; visibleRef: RefObject<boolean> };
 
@@ -28,9 +28,10 @@ export function ParticleMorph({ detail, slug, lost, animate, visibleRef }: Props
     const s = sm.current;
     // 最初のフレームは目標位置に置く（直接開いたページで 3D が飛んでこないように）
     const k = animate && s.ready ? 0.06 : 1;
-    s.px += ((narrow ? 0 : tx) - s.px) * k;
-    s.py += ((narrow ? 1.3 : ty) - s.py) * k;
-    s.s += (ts - s.s) * k;
+    const place = narrow ? narrowPlacement(ts) : { x: tx, y: ty, s: ts };
+    s.px += (place.x - s.px) * k;
+    s.py += (place.y - s.py) * k;
+    s.s += (place.s - s.s) * k;
     s.x += (pointer.x / 2 - s.x) * 0.05;
     s.y += (-pointer.y / 2 - s.y) * 0.05;
     group.current.position.set(s.px, s.py + (animate ? Math.sin(t * 0.8) * 0.08 : 0), 0);

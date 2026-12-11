@@ -22,6 +22,11 @@ export function at(p: number): Key {
   return KEYS[KEYS.length - 1];
 }
 
+/** スマホ幅では中央・上寄せにし、画面の幅に収まる大きさまでに抑える（球の直径 3.4 に対し、見える幅は 2.6 ほど）。もともと小さい形はそのまま */
+export function narrowPlacement(s: number) {
+  return { x: 0, y: 1.15, s: Math.min(s, 0.65) };
+}
+
 export function targetOpacity({ overText, narrow, p, detail }: { overText: boolean; narrow: boolean; p: number; detail: boolean }) {
   if (detail) return 0.5;
   const base = overText ? 0.18 : narrow ? 0.35 : 1;
