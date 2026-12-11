@@ -44,6 +44,9 @@ describe('mapProfile', () => {
     expect(mapProfile({ ...base, hobby: '' }).hobby).toBeUndefined();
     expect(mapProfile(base).hobby).toBeUndefined();
   });
+  it('rejects a GitHub URL that is not https (no javascript: links from the CMS)', () => {
+    expect(() => mapProfile({ ...base, github: 'javascript:alert(1)' })).toThrow(/github/);
+  });
   it('keeps an https X URL', () => expect(mapProfile({ ...base, x: 'https://x.com/mn329' }).x).toBe('https://x.com/mn329'));
   it('drops an empty or non-https X URL', () => {
     expect(mapProfile(base).x).toBeUndefined();

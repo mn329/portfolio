@@ -36,6 +36,8 @@ export function mapWork(w: CmsWork): Work {
 export const mapTimeline = (t: CmsTimeline): TimelineItem => ({ date: t.date, title: t.title, body: t.body, order: t.order });
 
 export function mapProfile(p: CmsProfile): Profile {
+  // CMS に javascript: などが入ってもリンクにしない。必須項目なのでビルドを止めて気付けるようにする
+  if (!/^https:\/\//.test(p.github)) throw new Error(`microCMS profile.github must be an https URL: ${p.github}`);
   return {
     nameJa: p.nameJa, nameEn: p.nameEn, role: p.role, school: p.school, areas: list(p.areas), origin: p.origin, grade: p.grade,
     strengths: (p.strengths ?? []).map(({ title, body }) => ({ title, body })), github: p.github, email: p.email,

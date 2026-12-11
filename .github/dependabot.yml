@@ -1,0 +1,11 @@
+# 依存パッケージの更新（セキュリティ修正を含む）を週 1 回 PR で知らせる
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      next-react:
+        patterns: ['next', 'react', 'react-dom', 'eslint-config-next', '@next/*']

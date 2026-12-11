@@ -11,3 +11,7 @@ next-env.d.ts
 .env*.local
 /coverage
 .vercel
+# 鍵の入った .env は絶対にコミットしない（.env.example だけ残す）
+.env
+.env.*
+!.env.example
