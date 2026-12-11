@@ -45,3 +45,14 @@ test('404 では 3D が迷子モードになり、トップに戻ると元に戻
   await page.getByRole('link', { name: 'トップへ戻る' }).click();
   await expect(scene).toHaveAttribute('data-mode', 'normal');
 });
+
+test('作品詳細の LINKS に hover すると、色が変わりカーソルに OPEN が出る', async ({ page }) => {
+  await page.goto('/works/recolle');
+  await page.mouse.move(10, 10);
+  const link = page.getByRole('link', { name: 'App Store ↗', exact: true });
+  await link.scrollIntoViewIfNeeded();
+  const before = await link.evaluate((el) => getComputedStyle(el).backgroundColor);
+  await link.hover();
+  await expect(page.getByTestId('cursor-ring')).toHaveText('OPEN');
+  await expect.poll(() => link.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe(before);
+});

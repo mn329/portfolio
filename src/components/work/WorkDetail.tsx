@@ -45,7 +45,7 @@ export function WorkDetail({ work, index, next }: { work: Work; index: number; n
         ))}
       </div>
     ),
-    links: () => <div className={styles.links}>{work.links.map((l) => <a key={l.url} href={l.url} target="_blank" rel="noopener">{l.label}</a>)}</div>,
+    links: () => <div className={styles.links}>{work.links.map((l) => <a key={l.url} href={l.url} target="_blank" rel="noopener" data-cursor="big" data-cursor-label="OPEN">{l.label}</a>)}</div>,
   };
   const sections = workSections(work).map((key) => ({ key, title: titles[key], body: bodies[key]() }));
 
